@@ -1,0 +1,14 @@
+{
+	"music_base": {
+		"seconds": 45.7173
+	},
+	"music_feature": {
+		"seconds": 35.5627
+	},
+	"music_duel": {
+		"seconds": 25.28
+	},
+	"music_celebration": {
+		"seconds": 16
+	}
+}

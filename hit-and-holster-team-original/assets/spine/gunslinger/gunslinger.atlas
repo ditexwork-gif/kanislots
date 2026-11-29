@@ -1,0 +1,18 @@
+skeleton.webp
+size:712,1539
+filter:Linear,Linear
+pma:false
+Western gambler with engraved revolver
+bounds:2,2,708,1535
+offsets:141,1,1024,1536
+
+fx.webp
+size:768,256
+filter:Linear,Linear
+pma:false
+flash
+bounds:0,0,256,256
+smoke
+bounds:256,0,256,256
+glint
+bounds:512,0,256,256

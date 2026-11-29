@@ -1,0 +1,292 @@
+{
+	"sprite": {
+		"sfx_spin": [
+			0,
+			469
+		],
+		"sfx_reel_loop": [
+			719,
+			1003,
+			true
+		],
+		"sfx_reel_stop": [
+			1972,
+			277
+		],
+		"sfx_scatter_1": [
+			2499,
+			2176
+		],
+		"sfx_scatter_2": [
+			4925,
+			2240
+		],
+		"sfx_scatter_3": [
+			7415,
+			2112
+		],
+		"sfx_wild": [
+			9777,
+			1536
+		],
+		"sfx_x_land": [
+			11563,
+			1579
+		],
+		"sfx_wild_reel": [
+			13392,
+			2944
+		],
+		"sfx_x_strike": [
+			16586,
+			2411
+		],
+		"sfx_quickdraw": [
+			19247,
+			1600
+		],
+		"sfx_card_throw": [
+			21097,
+			1685
+		],
+		"sfx_super_scatter": [
+			23032,
+			3285
+		],
+		"sfx_gunshots": [
+			26567,
+			1408
+		],
+		"sfx_anticipation": [
+			28225,
+			3456
+		],
+		"sfx_settle": [
+			31931,
+			171
+		],
+		"sfx_line": [
+			32352,
+			1493
+		],
+		"sfx_win_small": [
+			34095,
+			1600
+		],
+		"sfx_tier_3": [
+			35945,
+			4416
+		],
+		"sfx_tier_4": [
+			40611,
+			4437
+		],
+		"sfx_tier_5": [
+			45298,
+			4544
+		],
+		"sfx_tier_6": [
+			50092,
+			4821
+		],
+		"sfx_tier_7": [
+			55163,
+			4928
+		],
+		"sfx_roll": [
+			60341,
+			1003,
+			true
+		],
+		"sfx_landed": [
+			61594,
+			1941
+		],
+		"sfx_coins": [
+			63785,
+			2325
+		],
+		"sfx_card": [
+			66360,
+			149
+		],
+		"sfx_flip": [
+			66759,
+			171
+		],
+		"sfx_chips": [
+			67180,
+			256
+		],
+		"sfx_table": [
+			67686,
+			533
+		],
+		"sfx_duel": [
+			68469,
+			4224
+		],
+		"sfx_riser": [
+			72943,
+			2859
+		],
+		"sfx_strike": [
+			76052,
+			2965
+		],
+		"sfx_stamp": [
+			79267,
+			1579
+		],
+		"sfx_expand": [
+			81096,
+			768
+		],
+		"sfx_lock": [
+			82114,
+			1493
+		],
+		"sfx_bonus": [
+			83857,
+			4096
+		],
+		"sfx_feature_end": [
+			88203,
+			2603
+		],
+		"sfx_boost": [
+			91056,
+			1920
+		],
+		"sfx_click": [
+			93226,
+			85
+		]
+	},
+	"src": [
+		"./assets/audio/sounds.m4a",
+		"./assets/audio/sounds.mp3"
+	],
+	"config": {
+		"sfx_spin": {
+			"volume": 1
+		},
+		"sfx_reel_loop": {
+			"volume": 1
+		},
+		"sfx_reel_stop": {
+			"volume": 1
+		},
+		"sfx_scatter_1": {
+			"volume": 1
+		},
+		"sfx_scatter_2": {
+			"volume": 1
+		},
+		"sfx_scatter_3": {
+			"volume": 1
+		},
+		"sfx_wild": {
+			"volume": 1
+		},
+		"sfx_x_land": {
+			"volume": 1
+		},
+		"sfx_wild_reel": {
+			"volume": 1
+		},
+		"sfx_x_strike": {
+			"volume": 1
+		},
+		"sfx_quickdraw": {
+			"volume": 1
+		},
+		"sfx_card_throw": {
+			"volume": 1
+		},
+		"sfx_super_scatter": {
+			"volume": 1
+		},
+		"sfx_gunshots": {
+			"volume": 1
+		},
+		"sfx_anticipation": {
+			"volume": 1
+		},
+		"sfx_settle": {
+			"volume": 1
+		},
+		"sfx_line": {
+			"volume": 1
+		},
+		"sfx_win_small": {
+			"volume": 1
+		},
+		"sfx_tier_3": {
+			"volume": 1
+		},
+		"sfx_tier_4": {
+			"volume": 1
+		},
+		"sfx_tier_5": {
+			"volume": 1
+		},
+		"sfx_tier_6": {
+			"volume": 1
+		},
+		"sfx_tier_7": {
+			"volume": 1
+		},
+		"sfx_roll": {
+			"volume": 1
+		},
+		"sfx_landed": {
+			"volume": 1
+		},
+		"sfx_coins": {
+			"volume": 1
+		},
+		"sfx_card": {
+			"volume": 1
+		},
+		"sfx_flip": {
+			"volume": 1
+		},
+		"sfx_chips": {
+			"volume": 1
+		},
+		"sfx_table": {
+			"volume": 1
+		},
+		"sfx_duel": {
+			"volume": 1
+		},
+		"sfx_riser": {
+			"volume": 1
+		},
+		"sfx_strike": {
+			"volume": 1
+		},
+		"sfx_stamp": {
+			"volume": 1
+		},
+		"sfx_expand": {
+			"volume": 1
+		},
+		"sfx_lock": {
+			"volume": 1
+		},
+		"sfx_bonus": {
+			"volume": 1
+		},
+		"sfx_feature_end": {
+			"volume": 1
+		},
+		"sfx_boost": {
+			"volume": 1
+		},
+		"sfx_click": {
+			"volume": 1
+		}
+	}
+}

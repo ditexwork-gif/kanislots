@@ -1,0 +1,114 @@
+{
+ "frames": {
+  "washed_EW_blackjack": {
+   "frame": {
+    "x": 308,
+    "y": 2,
+    "w": 280,
+    "h": 280
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 280
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 280
+   }
+  },
+  "washed_S_blackjack": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 302,
+    "h": 302
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 302,
+    "h": 302
+   },
+   "sourceSize": {
+    "w": 302,
+    "h": 302
+   }
+  },
+  "washed_hud_tag-off": {
+   "frame": {
+    "x": 2,
+    "y": 540,
+    "w": 224,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 224,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 224,
+    "h": 62
+   }
+  },
+  "washed_hud_tag-on": {
+   "frame": {
+    "x": 230,
+    "y": 540,
+    "w": 224,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 224,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 224,
+    "h": 62
+   }
+  },
+  "washed_table_plaque": {
+   "frame": {
+    "x": 2,
+    "y": 308,
+    "w": 538,
+    "h": 228
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 538,
+    "h": 228
+   },
+   "sourceSize": {
+    "w": 538,
+    "h": 228
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/build-atlases.py",
+  "image": "washed.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 590,
+   "h": 604
+  },
+  "scale": "0.7"
+ }
+}

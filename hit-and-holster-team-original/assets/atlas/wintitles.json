@@ -1,0 +1,154 @@
+{
+ "frames": {
+  "wintitle_big": {
+   "frame": {
+    "x": 2,
+    "y": 462,
+    "w": 672,
+    "h": 371
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 371
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 371
+   }
+  },
+  "wintitle_epic": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 672,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 456
+   }
+  },
+  "wintitle_huge": {
+   "frame": {
+    "x": 678,
+    "y": 462,
+    "w": 672,
+    "h": 340
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 340
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 340
+   }
+  },
+  "wintitle_max": {
+   "frame": {
+    "x": 678,
+    "y": 2,
+    "w": 672,
+    "h": 451
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 451
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 451
+   }
+  },
+  "wintitle_mega": {
+   "frame": {
+    "x": 2,
+    "y": 837,
+    "w": 672,
+    "h": 328
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 328
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 328
+   }
+  },
+  "wintitle_nice": {
+   "frame": {
+    "x": 2,
+    "y": 1169,
+    "w": 672,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 256
+   }
+  },
+  "wintitle_ultra": {
+   "frame": {
+    "x": 678,
+    "y": 837,
+    "w": 672,
+    "h": 328
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 328
+   },
+   "sourceSize": {
+    "w": 672,
+    "h": 328
+   }
+  }
+ },
+ "meta": {
+  "app": "tools/build-atlases.py",
+  "image": "wintitles.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1352,
+   "h": 1427
+  },
+  "scale": "0.7"
+ }
+}
