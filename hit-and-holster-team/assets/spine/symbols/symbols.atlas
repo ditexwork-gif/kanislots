@@ -1,0 +1,370 @@
+symbols0.webp
+size:1024,3898
+filter:Linear,Linear
+pma:false
+w/plate
+bounds:2,2,356,314
+w/ring
+bounds:360,2,160,160
+w/skull
+bounds:522,2,348,149
+w/glow
+bounds:872,2,128,128
+w/shadow_W
+bounds:2,318,121,126
+w/shadow_D
+bounds:125,318,94,125
+w/shadow_L
+bounds:221,318,75,113
+w/W
+bounds:298,318,107,112
+w/D
+bounds:407,318,80,111
+w/shadow_I
+bounds:489,318,57,105
+w/L
+bounds:548,318,61,99
+w/I
+bounds:611,318,43,91
+w/dot
+bounds:656,318,64,64
+w/star
+bounds:722,318,51,48
+w/streak
+bounds:2,446,256,32
+w/plate rim
+bounds:2,480,96,85
+w/skull rim
+bounds:100,480,94,44
+w/W rim
+bounds:196,480,33,35
+w/D rim
+bounds:231,480,27,34
+w/L rim
+bounds:260,480,22,31
+w/I rim
+bounds:284,480,17,29
+w/star rim
+bounds:303,480,19,19
+ew/rope ring
+bounds:2,569,350,363
+ew/target
+bounds:354,569,350,363
+ew/x mark
+bounds:706,569,210,199
+ew/ring
+bounds:2,934,160,160
+ew/glow
+bounds:164,934,128,128
+ew/rope ring rim
+bounds:294,934,94,97
+ew/target rim
+bounds:390,934,94,97
+ew/dot
+bounds:486,934,64,64
+ew/x mark rim
+bounds:552,934,59,56
+s/spade frame
+bounds:2,1098,301,299
+s/purple gem
+bounds:305,1098,231,230
+s/ring
+bounds:538,1098,160,160
+s/banner
+bounds:2,1399,367,133
+s/glow
+bounds:371,1399,128,128
+s/small gem
+bounds:501,1399,124,97
+s/spade frame rim
+bounds:627,1399,82,81
+s/scatter
+bounds:711,1399,265,73
+s/dot
+bounds:2,1534,64,64
+s/purple gem rim
+bounds:68,1534,64,64
+s/banner rim
+bounds:134,1534,98,40
+s/streak
+bounds:234,1534,256,32
+s/small gem rim
+bounds:492,1534,38,31
+s/scatter rim
+bounds:532,1534,73,25
+ss/flames
+bounds:2,1602,396,308
+ss/spade frame
+bounds:400,1602,271,216
+ss/red gem
+bounds:673,1602,229,179
+ss/ring
+bounds:2,1912,160,160
+ss/banner
+bounds:164,1912,404,150
+ss/glow
+bounds:570,1912,128,128
+ss/super
+bounds:700,1912,280,101
+ss/small gem
+bounds:2,2074,161,91
+ss/flames rim
+bounds:165,2074,106,84
+ss/dot
+bounds:273,2074,64,64
+ss/spade frame rim
+bounds:339,2074,74,61
+ss/red gem rim
+bounds:415,2074,64,51
+ss/banner rim
+bounds:481,2074,108,44
+ss/streak
+bounds:591,2074,256,32
+ss/super rim
+bounds:849,2074,77,32
+ss/small gem rim
+bounds:928,2074,47,29
+h1/body
+bounds:2,2169,373,248
+h1/lid
+bounds:377,2169,349,201
+h1/glow
+bounds:728,2169,128,128
+h1/coin pile
+bounds:2,2419,341,128
+h1/body rim
+bounds:345,2419,100,69
+h1/dot
+bounds:447,2419,64,64
+h1/ruby
+bounds:513,2419,55,63
+h1/lid rim
+bounds:570,2419,94,57
+h1/coin_00
+bounds:666,2419,48,48
+h1/coin_01
+bounds:716,2419,48,48
+h1/coin_02
+bounds:766,2419,48,48
+h1/coin_03
+bounds:816,2419,48,48
+h1/coin_04
+bounds:866,2419,48,48
+h1/coin pile rim
+bounds:916,2419,92,39
+h1/streak
+bounds:2,2549,256,32
+h1/ruby rim
+bounds:260,2549,20,22
+h2/king
+bounds:2,2585,241,326
+h2/ace
+bounds:245,2585,225,305
+h2/medallion
+bounds:472,2585,306,217
+h2/ring
+bounds:780,2585,160,160
+h2/glow
+bounds:2,2913,128,128
+h2/21
+bounds:132,2913,120,94
+h2/king rim
+bounds:254,2913,67,88
+h2/ace rim
+bounds:323,2913,63,83
+h2/star
+bounds:388,2913,83,67
+h2/dot
+bounds:473,2913,64,64
+h2/medallion rim
+bounds:539,2913,83,61
+h2/streak
+bounds:624,2913,256,32
+h2/21 rim
+bounds:882,2913,37,30
+h2/star rim
+bounds:921,2913,27,23
+h3/holster
+bounds:2,3045,381,333
+h3/gun
+bounds:385,3045,314,325
+h3/holster front
+bounds:701,3045,306,287
+h3/holster rim
+bounds:2,3380,102,90
+h3/gun rim
+bounds:106,3380,85,88
+h3/holster front rim
+bounds:193,3380,83,78
+h3/dot
+bounds:278,3380,64,64
+h3/blue gem
+bounds:344,3380,52,57
+h3/streak
+bounds:398,3380,256,32
+h3/blue gem rim
+bounds:656,3380,20,21
+h4/body
+bounds:2,3474,225,331
+h4/lamp glow
+bounds:229,3474,166,164
+h4/glass
+bounds:397,3474,157,132
+h4/glow
+bounds:556,3474,128,128
+h4/flame
+bounds:686,3474,70,122
+h4/handle
+bounds:758,3474,207,104
+h4/body rim
+bounds:2,3807,63,89
+h4/dot
+bounds:67,3807,64,64
+h4/glass rim
+bounds:133,3807,46,40
+h4/handle rim
+bounds:181,3807,58,33
+h4/streak
+bounds:241,3807,256,32
+
+symbols1.webp
+size:1024,2179
+filter:Linear,Linear
+pma:false
+h5/front die
+bounds:2,2,274,269
+h5/back die
+bounds:278,2,240,243
+h5/ring
+bounds:520,2,160,160
+h5/glow
+bounds:682,2,128,128
+h5/front die rim
+bounds:812,2,75,74
+h5/back die rim
+bounds:889,2,67,67
+h5/dot
+bounds:958,2,64,64
+h5/streak
+bounds:2,273,256,32
+l1/A
+bounds:2,309,329,280
+l1/hat back
+bounds:333,309,267,184
+l1/hat front
+bounds:602,309,267,184
+l1/spade ornament
+bounds:2,591,227,131
+l1/spade gem
+bounds:231,591,88,98
+l1/A rim
+bounds:321,591,89,77
+l1/dot
+bounds:412,591,64,64
+l1/hat back rim
+bounds:478,591,73,53
+l1/hat front rim
+bounds:553,591,73,53
+l1/spade ornament rim
+bounds:628,591,63,39
+l1/streak
+bounds:693,591,256,32
+l1/spade gem rim
+bounds:951,591,29,31
+l2/K
+bounds:2,726,322,330
+l2/ring
+bounds:326,726,160,160
+l2/glow
+bounds:488,726,128,128
+l2/heart ornament
+bounds:618,726,219,103
+l2/K rim
+bounds:839,726,87,89
+l2/belt
+bounds:2,1058,127,73
+l2/heart
+bounds:131,1058,88,72
+l2/dot
+bounds:221,1058,64,64
+l2/streak
+bounds:287,1058,256,32
+l2/heart ornament rim
+bounds:545,1058,61,32
+l2/belt rim
+bounds:608,1058,38,25
+l2/heart rim
+bounds:648,1058,29,25
+l3/Q
+bounds:2,1135,284,272
+l3/rope
+bounds:288,1135,184,258
+l3/ring
+bounds:474,1135,160,160
+l3/glow
+bounds:636,1135,128,128
+l3/diamond ornament
+bounds:766,1135,197,117
+l3/star
+bounds:2,1409,120,109
+l3/Q rim
+bounds:124,1409,78,75
+l3/rope rim
+bounds:204,1409,53,71
+l3/dot
+bounds:259,1409,64,64
+l3/diamond ornament rim
+bounds:325,1409,56,36
+l3/star rim
+bounds:383,1409,37,34
+l3/streak
+bounds:422,1409,256,32
+l4/J
+bounds:2,1522,209,233
+l4/gun
+bounds:213,1522,116,184
+l4/holster
+bounds:331,1522,135,149
+l4/holster front
+bounds:468,1522,135,135
+l4/mouth shadow
+bounds:605,1522,139,121
+l4/club ornament
+bounds:746,1522,173,98
+l4/J rim
+bounds:921,1522,59,65
+l4/dot
+bounds:2,1757,64,64
+l4/gun rim
+bounds:68,1757,36,53
+l4/holster rim
+bounds:106,1757,40,44
+l4/holster front rim
+bounds:148,1757,40,40
+l4/mouth shadow rim
+bounds:190,1757,41,37
+l4/streak
+bounds:233,1757,256,32
+l4/club ornament rim
+bounds:491,1757,50,31
+l5/1
+bounds:2,1825,143,275
+l5/0
+bounds:147,1825,236,268
+l5/bull skull
+bounds:385,1825,277,147
+l5/glow
+bounds:664,1825,128,128
+l5/spade ornament
+bounds:794,1825,220,127
+l5/1 rim
+bounds:2,2102,42,75
+l5/0 rim
+bounds:46,2102,66,74
+l5/dot
+bounds:114,2102,64,64
+l5/bull skull rim
+bounds:180,2102,76,43
+l5/spade ornament rim
+bounds:258,2102,62,38
+
