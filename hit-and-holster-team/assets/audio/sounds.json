@@ -164,7 +164,6 @@
 		]
 	},
 	"src": [
-		"./assets/audio/sounds.m4a",
 		"./assets/audio/sounds.mp3"
 	],
 	"config": {
