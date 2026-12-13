@@ -74,6 +74,8 @@
 	function apply(L0) {
 		const L = clone(L0);
 		const t = curT();
+		// sideways phones: the right-hand betting panel and everything on it clear the notch / rounded edge
+		try { safeShift(L); } catch (e) {}
 		// desktop bar: WIN sits centred, label over amount, in the space between SPIN and the first button on its right
 		if (L.bet && L.bet.plain && L.win && L.spin) {
 			const left = L.spin.x + L.spin.size / 2;
@@ -114,6 +116,37 @@
 
 	// ---- where the HUD is on screen: the spin button's parent maps design units to canvas pixels ----
 	let hudParent = null;
+	// inset (CSS px) a sideways phone covers at its long edges; the notch can be on either side, so the larger one
+	const SAFE_SIDE = { 'iphone-15-l': 59, 'iphone-pro-max-l': 59, 'iphone-17-l': 62, 'iphone-17-pro-max-l': 62, 'iphone-mini-l': 50, 'pixel-8-l': 48, 'galaxy-s23-l': 40, 'stake-mobile-l-l': 44, 'stake-mobile-m-l': 0, 'stake-mobile-s-l': 0 };
+	function sideInset() {
+		if (SIZE) return SAFE_SIDE[SIZE] || 0;
+		const w = innerWidth, h = innerHeight;
+		if (!(w > h && h <= 500 && matchMedia('(pointer: coarse)').matches)) return 0;
+		return w / h >= 1.95 ? 56 : 0;	// tall modern phones have a notch or island; 16:9 phones (iPhone 8 / SE) do not
+	}
+	// sideways phones and Stake popouts: the right-hand betting panel sits twice its own gap in from the edge,
+	// and on notch phones twice the safe inset
+	const SIDE_SIZES = /-l$|^stake-popout-/;
+	function sideLayout() {
+		if (SIZE) return SIDE_SIZES.test(SIZE);
+		return innerWidth > innerHeight && innerHeight <= 500;
+	}
+	function safeShift(L) {
+		const hp = hudParent, app = window.__PIXI_APP__;
+		if (!sideLayout() || !hp || !app || !L.docks || L.docks.length < 2) return;
+		const d = L.docks.reduce((a, b) => (b.x > a.x ? b : a));
+		const a = hp.worldTransform.a || 1;
+		const right = hp.toLocal({ x: app.screen.width, y: 0 }).x;
+		const gap = right - (d.x + d.w / 2);	// the game's own gap, design units
+		const inset = sideInset() / a;
+		const want = 2 * Math.max(gap, inset);
+		const need = want - gap;
+		if (need <= 0) return;
+		const inside = (o) => o && typeof o.x === 'number' && Math.abs(o.x - d.x) <= d.w / 2 && Math.abs(o.y - d.y) <= d.h / 2;
+		const on = ['spin', 'auto', 'turbo', 'bet', 'sound', 'menu', 'balance', 'win'].filter((k) => inside(L[k]));
+		d.x -= need;
+		for (const k of on) L[k].x -= need;
+	}
 	function findHud() {
 		const app = window.__PIXI_APP__, L = globalThis.__hhOut;
 		if (!app || !L || !L.spin) return null;
@@ -125,6 +158,7 @@
 				(o.children || []).forEach(walk);
 			};
 			walk(app.stage);
+			if (hudParent) setTimeout(() => { try { globalThis.__hhBump && globalThis.__hhBump(); } catch (e) {} }, 0);
 		}
 		return hudParent;
 	}
@@ -227,6 +261,7 @@
 	}
 	function textTick() {
 		const t = curT();
+		if (!hudParent && sideLayout()) findHud();
 		try { btnTick(t); } catch (e) {}
 		const ids = Object.keys(TXT).filter((id) => t[id] || (nodes[id] && nodes[id]._hh));
 		const now = performance.now();
