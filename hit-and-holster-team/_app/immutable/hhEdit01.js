@@ -448,3 +448,439 @@
 		setTimeout(wait, 300);
 	})();
 })();
+
+/* Winning lines (2026-12-14, the designer: "can you add wining lines also", then "give me 7 line examples").
+   The game calls __hhLine(win, stepMs) for each counted line win and __hhLineEnd() when the win presentation ends.
+   Lines are drawn left to right over the reels in board units (112 per cell, 5 x 5), on a layer right above the
+   symbols. Style: ?lines=N, else localStorage 'hh.lineStyle', else 0. 0 basic, 1 rope, 2 gold, 3 fire, 4 tracer,
+   5 neon, 6 chain, 7 lightning (faster and denser), 8 Saber-style electric beam (the designer's pick, default),
+   9 hot tracer, 10 gunshot + smoke, 11 brass rounds, 12 spark tracer (the designer's pick, default). */
+(function () {
+	const CELL = 112, N = 5;
+	const LINES = {1:[0,0,0,0,0],2:[1,1,1,1,1],3:[2,2,2,2,2],4:[3,3,3,3,3],5:[4,4,4,4,4],6:[0,1,2,3,4],7:[4,3,2,1,0],8:[0,1,0,1,0],9:[1,0,1,0,1],10:[1,2,1,2,1],11:[2,1,2,1,2],12:[2,3,2,3,2],13:[3,2,3,2,3],14:[3,4,3,4,3],15:[4,3,4,3,4]};
+	const COLORS = [0xffc93c,0xff5b3a,0x4fd3ff,0x86ff5c,0xff5fd6,0xffa03a,0xb58cff,0x3dffc6,0xff7d7d,0xe4ff4f,0x5b8dff,0xff9fd2,0xc6ff9e,0xffd98a,0x7ef1ff];
+	const ANIMATED = { 2: 1, 3: 1, 5: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 };
+	const CANVAS = { 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 };
+	let g = null, layer = null, shown = [], fadeT = 0, dirty = false, lastFind = 0;
+	function style() {
+		const q = new URLSearchParams(location.search).get('lines');
+		if (globalThis.__hhLineStyle != null) return +globalThis.__hhLineStyle;
+		if (q != null) return +q;
+		try { const v = localStorage.getItem('hh.lineStyle'); if (v != null) return +v; } catch (e) {}
+		return 12;
+	}
+
+	function findLayer() {
+		const app = window.__PIXI_APP__; if (!app) return null;
+		let best = null;
+		(function walk(o) {
+			if (o !== g && o.pivot && Math.abs(o.pivot.x - CELL * N / 2) < 1 && Math.abs(o.pivot.y - CELL * N / 2) < 1 && o.children.length >= 20 && (!best || o.children.length > best.children.length)) best = o;
+			for (const c of o.children || []) walk(c);
+		})(app.stage);
+		return best;
+	}
+	function ensure() {
+		if (layer && layer.parent && g && g.parent === layer.parent) return true;
+		const now = performance.now(); if (now - lastFind < 500) return false; lastFind = now;
+		layer = findLayer(); if (!layer) return false;
+		const G = layer.children.find(c => typeof c.moveTo === 'function' && typeof c.stroke === 'function');
+		if (!G) return false;
+		if (!g) { g = new G.constructor(); g.label = 'winLines'; g.eventMode = 'none'; }
+		const p = layer.parent; p.addChildAt(g, p.getChildIndex(layer) + 1);
+		return true;
+	}
+	function pts(rows) {
+		const a = [[0, (rows[0] + .5) * CELL]];
+		rows.forEach((r, i) => a.push([(i + .5) * CELL, (r + .5) * CELL]));
+		a.push([N * CELL, (rows[N - 1] + .5) * CELL]);
+		return a;
+	}
+	function lens(a) { const seg = []; let tot = 0; for (let i = 1; i < a.length; i++) { const d = Math.hypot(a[i][0] - a[i-1][0], a[i][1] - a[i-1][1]); seg.push(d); tot += d; } return { seg, tot }; }
+	function partial(a, k) {
+		const { seg, tot } = lens(a); let left = tot * k; const out = [a[0]];
+		for (let i = 1; i < a.length; i++) {
+			if (left >= seg[i-1]) { out.push(a[i]); left -= seg[i-1]; continue; }
+			const f = left / seg[i-1]; out.push([a[i-1][0] + (a[i][0] - a[i-1][0]) * f, a[i-1][1] + (a[i][1] - a[i-1][1]) * f]); break;
+		}
+		return out;
+	}
+	// points every `step` along the polyline, with direction
+	function sample(a, step, off) {
+		const out = []; let carry = off || 0;
+		for (let i = 1; i < a.length; i++) {
+			const dx = a[i][0] - a[i-1][0], dy = a[i][1] - a[i-1][1], d = Math.hypot(dx, dy); if (!d) continue;
+			const ux = dx / d, uy = dy / d;
+			for (let t = carry; t <= d; t += step) out.push({ x: a[i-1][0] + ux * t, y: a[i-1][1] + uy * t, ux, uy });
+			carry = (carry - d) % step; if (carry < 0) carry += step;
+		}
+		return out;
+	}
+	// the polyline moved sideways by o (mitred at the corners)
+	function offset(a, o) {
+		return a.map((p, i) => {
+			const p0 = a[Math.max(0, i - 1)], p1 = a[Math.min(a.length - 1, i + 1)];
+			let nx = 0, ny = 0;
+			const add = (q, r) => { const dx = r[0] - q[0], dy = r[1] - q[1], d = Math.hypot(dx, dy) || 1; nx += -dy / d; ny += dx / d; };
+			if (i > 0) add(p0, p); if (i < a.length - 1) add(p, p1);
+			const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+			let m = 1; if (i > 0 && i < a.length - 1) { const dx = p[0] - p0[0], dy = p[1] - p0[1], d = Math.hypot(dx, dy) || 1; m = 1 / Math.max(.5, Math.abs((-dy / d) * nx + (dx / d) * ny)); }
+			return [p[0] + nx * o * m, p[1] + ny * o * m];
+		});
+	}
+	function path(a) { g.moveTo(a[0][0], a[0][1]); for (let i = 1; i < a.length; i++) g.lineTo(a[i][0], a[i][1]); }
+	const ST = (a, w, color, alpha, cap) => { path(a); g.stroke({ width: w, color, alpha, cap: cap || 'round', join: 'round' }); };
+	const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hashN(i) * (1 - u) + hashN(i + 1) * u; };
+	const hashN = (n) => { const x = Math.sin(n * 91.345 + 7.13) * 43758.5453; return x - Math.floor(x); };
+	const linN = (x) => { const i = Math.floor(x), f = x - i; return hashN(i) * (1 - f) + hashN(i + 1) * f; };
+	const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+	const DRAW = {
+		0(a, s, al) { // basic
+			ST(a, 22, s.color, .22 * al); ST(a, 12, 0x1a0c04, .7 * al); ST(a, 7, s.color, al); ST(a, 2.5, 0xffffff, .65 * al);
+		},
+		1(a, s, al) { // rope
+			ST(a, 13, 0x1a0c04, .75 * al); ST(a, 10, 0x8a5a2b, al);
+			for (const p of sample(a, 7)) { // twist: slanted strands
+				const px = -p.uy, py = p.ux, x0 = p.x - p.ux * 3 + px * 4.5, y0 = p.y - p.uy * 3 + py * 4.5, x1 = p.x + p.ux * 3 - px * 4.5, y1 = p.y + p.uy * 3 - py * 4.5;
+				g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke({ width: 2.6, color: 0xe0b276, alpha: al, cap: 'round' });
+				g.moveTo(x0 + p.ux * 2, y0 + p.uy * 2); g.lineTo(x1 + p.ux * 2, y1 + p.uy * 2); g.stroke({ width: 1.2, color: 0x4a2c10, alpha: .8 * al, cap: 'round' });
+			}
+		},
+		2(a, s, al, now) { // gold bar with a travelling shine
+			ST(a, 26, 0xffb300, .18 * al); ST(a, 13, 0x4a2a00, .8 * al); ST(a, 10, 0xb67a10, al); ST(a, 6, 0xf1c242, al); ST(offset(a, -1.6), 2, 0xfff2b0, .9 * al);
+			const sm = sample(a, 3), n = sm.length; if (!n) return;
+			for (let j = 0; j < 2; j++) {
+				const c = ((now / 900 + j * .5) % 1) * n;
+				for (let i = Math.max(0, (c | 0) - 14); i < Math.min(n, (c | 0) + 1); i++) {
+					const f = 1 - (c - i) / 14; g.circle(sm[i].x, sm[i].y, 3.2 * f + .5).fill({ color: 0xffffff, alpha: .55 * f * al });
+				}
+				const h = sm[Math.min(n - 1, c | 0)]; star(h.x, h.y, 11, al);
+			}
+		},
+		3(a, s, al, now) { // fire
+			const fl = .75 + .25 * Math.sin(now / 70) * Math.sin(now / 113);
+			ST(a, 30, 0xff2a00, .16 * al * fl); ST(a, 16, 0xff4a00, .5 * al); ST(a, 10, 0xff8a1c, al); ST(a, 5, 0xffd25a, al); ST(a, 2, 0xfff6d0, .9 * al);
+			const sm = sample(a, 9);
+			sm.forEach((p, i) => { // embers rising off the line
+				const life = ((now / 700) + hash(i + s.id * 31)) % 1, r = hash(i * 7 + 3);
+				const x = p.x + (r - .5) * 10 + Math.sin(now / 200 + i) * 3, y = p.y - life * 26;
+				g.circle(x, y, 2.2 * (1 - life) + .4).fill({ color: life < .4 ? 0xffe08a : 0xff6a1c, alpha: (1 - life) * .9 * al });
+			});
+		},
+		4(a, s, al) { // bullet tracer, holes on the winning cells
+			ST(a, 34, 0xffe0a0, .08 * al); ST(a, 16, 0xffc070, .16 * al); ST(a, 5, 0xffe6b8, .55 * al); ST(a, 2, 0xffffff, al);
+		},
+		5(a, s, al, now) { // neon double line
+			const pulse = .8 + .2 * Math.sin(now / 160 + s.id);
+			for (const o of [-5, 5]) { const b = offset(a, o); ST(b, 14, s.color, .18 * al * pulse); ST(b, 4, s.color, al); ST(b, 1.4, 0xffffff, .85 * al); }
+		},
+		6(a, s, al) { // chain links
+			const sm = sample(a, 15, 7);
+			sm.forEach((p, i) => {
+				const px = -p.uy, py = p.ux, wide = i % 2 ? 3 : 6.5, len = 10, q = [];
+				for (let k = 0; k < 18; k++) { const t = k / 18 * Math.PI * 2, cx = Math.cos(t) * len, cy = Math.sin(t) * wide; q.push(p.x + p.ux * cx + px * cy, p.y + p.uy * cx + py * cy); }
+				g.poly(q, true); g.stroke({ width: 5.5, color: 0x1a1208, alpha: .8 * al });
+				g.poly(q, true); g.stroke({ width: 3.4, color: i % 2 ? 0x8f8576 : 0xb9ad98, alpha: al });
+				g.poly(q, true); g.stroke({ width: 1.1, color: 0xf2eadb, alpha: .7 * al });
+			});
+		},
+		7(a, s, al, now) { // lightning
+			const seed = Math.floor(now / 35), b = [];
+			for (let i = 0; i < a.length - 1; i++) {
+				const [x0, y0] = a[i], [x1, y1] = a[i + 1], d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(d / 9)), px = -(y1 - y0) / (d || 1), py = (x1 - x0) / (d || 1);
+				for (let k = 0; k < n; k++) { const t = k / n, j = (k ? (hash(seed * 13 + i * 97 + k) - .5) * 12 : 0); b.push([x0 + (x1 - x0) * t + px * j, y0 + (y1 - y0) * t + py * j]); }
+			}
+			b.push(a[a.length - 1]);
+			ST(a, 26, 0x6fc8ff, .16 * al); ST(b, 9, 0x2a7dff, .45 * al); ST(b, 4, 0x9fe4ff, al); ST(b, 1.6, 0xffffff, al);
+		},
+		9() {}, 10() {}, 11() {}, 12() {}, // tracer versions: canvas, see tracerDraw
+		8() {}, // Saber beam: drawn on a canvas, see saberGeo / saberDraw
+	};
+	function saberGeo(a, s, al, now) { // Saber-style electric beam geometry: fractal noise, two strands, forks
+		
+			const t = now / 1000, ph = s.id * 3.7;
+			const fl = .82 + .18 * noise(t * 14 + ph) * noise(t * 23 + ph * 2);
+			const bolt = (o, amp, fast) => { // fractal: 6 octaves, the low ones flow, the high ones crackle each frame
+				const sm = sample(a, 3.5), out = [], frame = Math.floor(t * 30) * 7.3;
+				let d = 0;
+				sm.forEach((p, i) => {
+					if (i) d += 3.5;
+					const edge = Math.min(1, d / 16, (sm.length - 1 - i) * 3.5 / 16);
+					let n = 0, f = .03, A = amp;
+					for (let k = 0; k < 6; k++) {
+						const flow = k < 2 ? -t * (3 + k * 3) : frame * (k - 1);
+						const v = k < 2 ? noise(d * f + flow + o + k * 13) : linN(d * f + flow + o + k * 13);
+						n += (v - .5) * A; f *= 2.1; A *= k < 2 ? .55 : .62;
+					}
+					n += (linN(d * .9 + frame + o) - .5) * fast;
+					out.push([p.x - p.uy * n * edge, p.y + p.ux * n * edge]);
+				});
+				const last = a[a.length - 1]; out.push([last[0], last[1]]);
+				return out;
+			};
+			const b1 = bolt(ph, 26, 4), b2 = bolt(ph + 40, 32, 6);
+			const forks = [];
+			// forks: short branches that spark off the beam and die fast
+			const sm = sample(b1.length > 1 ? b1 : a, 4), seed = Math.floor(now / 85);
+			for (let f = 0; f < 3; f++) {
+				const r = hash(seed * 31 + f * 7 + s.id * 101); if (r < .35 || sm.length < 4) continue;
+				const st0 = sm[Math.floor(hash(seed * 17 + f + s.id) * (sm.length - 1))], side = hash(seed + f * 3) < .5 ? -1 : 1;
+				let x = st0.x, y = st0.y, ang = Math.atan2(st0.uy, st0.ux) + side * (.5 + hash(seed * 5 + f) * .7);
+				const q = [[x, y]];
+				for (let k = 0; k < 4; k++) { const len = 6 + hash(seed * 9 + f * 13 + k) * 9; ang += (hash(seed * 11 + f * 3 + k) - .5) * 1.1; x += Math.cos(ang) * len; y += Math.sin(ang) * len; q.push([x, y]); }
+				const life = 1 - (now % 85) / 85;
+				forks.push({ q, life });
+			}
+			return { b1, b2, forks, fl };
+	}
+	function star(x, y, r, al) {
+		const q = []; for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2, rr = k % 2 ? r * .22 : r; q.push(x + Math.cos(t) * rr, y + Math.sin(t) * rr); }
+		g.circle(x, y, r * .7).fill({ color: 0xfff2b0, alpha: .35 * al }); g.poly(q, true).fill({ color: 0xffffff, alpha: al });
+	}
+	function cellMark(st, x, y, s, al, now) {
+		if (st === 4) { // bullet hole
+			g.circle(x, y, 9).fill({ color: 0x000000, alpha: .35 * al });
+			for (let k = 0; k < 6; k++) { const t = k / 6 * Math.PI * 2 + s.id; g.moveTo(x + Math.cos(t) * 6, y + Math.sin(t) * 6); g.lineTo(x + Math.cos(t) * (12 + 4 * hash(k + s.id)), y + Math.sin(t) * (12 + 4 * hash(k + s.id))); }
+			g.stroke({ width: 1.5, color: 0x2a1a0a, alpha: .8 * al });
+			g.circle(x, y, 6).fill({ color: 0x120a04, alpha: al }); g.circle(x, y, 6).stroke({ width: 1.5, color: 0xc9a777, alpha: al });
+			return;
+		}
+		if (st === 1) { g.circle(x, y, 9).fill({ color: 0x1a0c04, alpha: .8 * al }); g.circle(x, y, 7).fill({ color: 0x9b6a35, alpha: al }); g.circle(x, y, 7).stroke({ width: 1.5, color: 0xe0b276, alpha: al }); return; }
+		if (st === 2) { star(x, y, 13, al); return; }
+		if (st === 3) { g.circle(x, y, 12).fill({ color: 0xff5a00, alpha: .35 * al }); g.circle(x, y, 6).fill({ color: 0xfff0b0, alpha: al }); return; }
+		if (st === 5) { g.circle(x, y, 11).stroke({ width: 3, color: s.color, alpha: al }); g.circle(x, y, 11).stroke({ width: 1, color: 0xffffff, alpha: .8 * al }); return; }
+		if (st === 6) { g.circle(x, y, 9).fill({ color: 0x1a1208, alpha: .85 * al }); g.circle(x, y, 6.5).fill({ color: 0xb9ad98, alpha: al }); g.circle(x - 2, y - 2, 2).fill({ color: 0xffffff, alpha: .8 * al }); return; }
+		if (CANVAS[st]) return; if (0) { const fl = .8 + .2 * Math.sin(now / 37 + x); for (const [r, a2] of [[22, .08], [15, .14], [10, .25]]) g.circle(x, y, r).fill({ color: 0xffa000, alpha: a2 * al * fl }); g.circle(x, y, 6).fill({ color: 0xfff0a0, alpha: al }); g.circle(x, y, 3.5).fill({ color: 0xffffff, alpha: al }); return; }
+		if (st === 7) { g.circle(x, y, 13).fill({ color: 0x6fc8ff, alpha: .3 * al }); g.circle(x, y, 5).fill({ color: 0xffffff, alpha: al }); return; }
+		g.circle(x, y, 10).fill({ color: 0x1a0c04, alpha: .75 * al }); g.circle(x, y, 7).fill({ color: s.color, alpha: al }); g.circle(x - 2, y - 2, 2.5).fill({ color: 0xffffff, alpha: .8 * al });
+	}
+	// Saber glow on a 2D canvas: real blur (shadowBlur) and no self-overlap at the kinks, unlike stacked thick strokes
+	let cv = null, cx = null, spr = null, tex = null, cvK = 0, lastCv = 0;
+	const PAD = 30;
+	function ensureSprite(k) {
+		if (spr && cvK === k) return true;
+		let SprC = null;
+		(function walk(o) { if (SprC) return; if (o.texture && o.anchor && o.texture.constructor && o.texture.constructor.from) SprC = o; for (const c of o.children || []) walk(c); })(window.__PIXI_APP__.stage);
+		if (!SprC) return false;
+		const size = Math.ceil((CELL * N + PAD * 2) * k);
+		if (!cv) { cv = document.createElement('canvas'); cx = cv.getContext('2d'); }
+		cv.width = cv.height = size;
+		const old = tex; tex = SprC.texture.constructor.from(cv);
+		if (!spr) { spr = new SprC.constructor(tex); spr.label = 'winLinesGlow'; spr.eventMode = 'none'; spr.blendMode = 'add'; }
+		else spr.texture = tex;
+		if (old) try { old.destroy(true); } catch (e) {}
+		cvK = k; return true;
+	}
+	function saberDraw(items, now, st) {
+		const wt = layer.worldTransform, res = (window.__PIXI_APP__.renderer && window.__PIXI_APP__.renderer.resolution) || 1;
+		const k = Math.max(.8, Math.min(1.6, Math.round(Math.hypot(wt.a, wt.b) * res * 10) / 10));
+		if (!ensureSprite(k)) return;
+		if (spr.parent !== g.parent || spr.parent.getChildIndex(spr) !== spr.parent.getChildIndex(g) + 1) g.parent.addChildAt(spr, g.parent.getChildIndex(g) + 1);
+		spr.blendMode = st === 10 || st === 11 ? 'normal' : 'add';
+		spr.position.copyFrom(layer.position); spr.rotation = layer.rotation; spr.skew.copyFrom(layer.skew); spr.visible = layer.visible;
+		spr.scale.set(layer.scale.x / k, layer.scale.y / k); spr.pivot.set((layer.pivot.x + PAD) * k, (layer.pivot.y + PAD) * k);
+		if (now - lastCv < 30) return; lastCv = now;
+		const c = cx;
+		c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+		c.setTransform(k, 0, 0, k, PAD * k, PAD * k);
+		c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round'; c.lineCap = 'round';
+		const line = (b) => { c.beginPath(); c.moveTo(b[0][0], b[0][1]); for (let i = 1; i < b.length; i++) c.lineTo(b[i][0], b[i][1]); };
+		const pass = (b, w, col, blur, shCol, alpha) => { c.globalAlpha = Math.max(0, Math.min(1, alpha)); c.shadowBlur = blur * k; c.shadowColor = shCol || col; c.strokeStyle = col; c.lineWidth = w; line(b); c.stroke(); };
+		if (st !== 8) { tracerDraw(c, items, now, st, pass, line); c.globalAlpha = 1; c.shadowBlur = 0; try { tex.source.update(); } catch (e) {} return; }
+		for (const it of items) {
+			const { a, al, geo } = it, { b1, b2, forks, fl } = geo;
+			pass(a, 10, 'rgba(255,140,0,0.10)', 40, 'rgba(255,140,0,0.55)', al * fl);           // wide soft halo along the line
+			for (const [b, m] of [[b2, .45], [b1, 1]]) {
+				pass(b, 5, 'rgba(255,160,0,0.45)', 22, 'rgba(255,150,0,0.9)', al * m * fl);  // glow
+				pass(b, 2.8, '#ffd23c', 8, 'rgba(255,200,40,1)', al * m);                    // hot rim
+				pass(b, 1.3, '#fffbe8', 0, null, al * m);                                     // white core
+			}
+			for (const f of forks) { pass(f.q, 2.2, 'rgba(255,190,40,0.8)', 10, 'rgba(255,160,0,1)', al * f.life); pass(f.q, 0.9, '#fffbe8', 0, null, al * f.life); }
+			c.shadowBlur = 0;
+			for (const [x, y] of it.marks) { // orb on each winning cell
+				const r = 20, gr = c.createRadialGradient(x, y, 0, x, y, r);
+				gr.addColorStop(0, 'rgba(255,255,235,1)'); gr.addColorStop(.18, 'rgba(255,225,110,.95)'); gr.addColorStop(.45, 'rgba(255,160,0,.35)'); gr.addColorStop(1, 'rgba(255,120,0,0)');
+				c.globalAlpha = al * (.85 + .15 * Math.sin(now / 37 + x)); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+			}
+		}
+		c.globalAlpha = 1;
+		try { tex.source.update(); } catch (e) {}
+	}
+	// position and direction at fraction f of a polyline; the piece between f0 and f1
+	function at(a, f) {
+		const { seg, tot } = lens(a); let left = Math.max(0, Math.min(1, f)) * tot;
+		for (let i = 1; i < a.length; i++) {
+			if (left <= seg[i-1] || i === a.length - 1) { const u = seg[i-1] ? Math.min(1, left / seg[i-1]) : 0, dx = a[i][0] - a[i-1][0], dy = a[i][1] - a[i-1][1], d = seg[i-1] || 1; return { x: a[i-1][0] + dx * u, y: a[i-1][1] + dy * u, ux: dx / d, uy: dy / d }; }
+			left -= seg[i-1];
+		}
+		return { x: a[0][0], y: a[0][1], ux: 1, uy: 0 };
+	}
+	function piece(a, f0, f1) {
+		f0 = Math.max(0, f0); f1 = Math.min(1, f1); if (f1 <= f0) return null;
+		const { seg, tot } = lens(a), out = [], A = f0 * tot, B = f1 * tot; let d = 0;
+		const p0 = at(a, f0); out.push([p0.x, p0.y]);
+		for (let i = 1; i < a.length; i++) { d += seg[i-1]; if (d > A && d < B) out.push(a[i]); }
+		const p1 = at(a, f1); out.push([p1.x, p1.y]); return out;
+	}
+	function tracerDraw(c, items, now, st, pass, line) {
+		c.globalCompositeOperation = st === 10 || st === 11 ? 'source-over' : 'lighter';
+		for (const it of items) {
+			const { a, al, s } = it, age = now - s.t, tot = lens(a).tot;
+			if (st === 9) { // HOT TRACER: glowing rail, two white-hot rounds streaking along it with long fading trails
+				pass(a, 12, 'rgba(255,120,30,0.22)', 30, 'rgba(255,110,0,0.8)', al);
+				pass(a, 3.4, 'rgba(255,200,130,0.9)', 10, 'rgba(255,150,40,1)', al); pass(a, 1.4, '#fff3dc', 0, null, al);
+				for (let j = 0; j < 2; j++) {
+					const h = ((age / 1000 + j * .5) % 1) * 1.3 - .1, L = .32;
+					for (let q = 0; q < 12; q++) { const f0 = h - L * (q + 1) / 12, f1 = h - L * q / 12, b = piece(a, f0, f1); if (!b) continue; const k = 1 - q / 12; pass(b, 2.5 + 6 * k, `rgba(255,${170 + 70 * k | 0},${80 + 150 * k | 0},1)`, 20 * k, 'rgba(255,140,20,1)', al * k * k); }
+					if (h > 0 && h < 1) { const p = at(a, h); orb(c, p.x, p.y, 22, al, [[0, '255,255,245,1'], [.25, '255,235,170,.95'], [.6, '255,140,20,.35'], [1, '255,100,0,0']]); }
+				}
+			} else if (st === 10) { // GUNSHOT + SMOKE: the shot flies once, then a cooling ember line in drifting powder smoke
+				const fly = Math.min(1, age / 260), cool = Math.min(1, Math.max(0, (age - 260) / 1600));
+				const sm = sample(a, 7), t = now / 1000;
+				c.shadowBlur = 0;
+				sm.forEach((p, i) => { // smoke puffs, rising and spreading with age
+					const f = i / Math.max(1, sm.length - 1); if (f > fly) return;
+					const life = Math.min(1, (age - f * 260) / 1800), rise = 4 + life * 14, r = 7 + life * 12 + hash(i + s.id) * 5;
+					const x = p.x + (noise(i * .7 + t * .8 + s.id) - .5) * 10 * life, y = p.y - rise * (.5 + hash(i * 3 + s.id) * .5);
+					const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(230,220,205,0.38)'); gr.addColorStop(1, 'rgba(200,190,175,0)');
+					c.globalAlpha = al * (1 - life * .55); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+				});
+				const b = piece(a, 0, fly);
+				if (b) {
+					const hot = 1 - cool, rr = 255, gg = 120 + 130 * hot | 0, bb = 40 + 190 * hot * hot | 0;
+					pass(b, 9, `rgba(255,${90 + 60 * hot | 0},20,${.3 + .4 * hot})`, 18, 'rgba(255,90,0,.9)', al);
+					pass(b, 2.8 + 1.6 * hot, `rgba(${rr},${gg},${bb},1)`, 4, 'rgba(255,160,60,1)', al * (.55 + .45 * hot));
+				}
+				if (fly < 1) { const p = at(a, fly); orb(c, p.x, p.y, 20, al, [[0, '255,255,240,1'], [.3, '255,220,140,.9'], [1, '255,120,0,0']]); }
+				if (age < 180) { // muzzle flash at the left edge
+					const p = a[0], k = 1 - age / 180; c.globalAlpha = al * k;
+					for (let r = 0; r < 7; r++) { const ang = -Math.PI / 2 + (r - 3) * .38, len = (18 + hash(r + s.id) * 16) * (1.2 - k * .4); c.shadowBlur = 10 * cvK; c.shadowColor = 'rgba(255,140,0,1)'; c.strokeStyle = '#ffe6a0'; c.lineWidth = 3 * k; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + Math.cos(ang + Math.PI / 2) * len, p[1] + Math.sin(ang + Math.PI / 2) * len); c.stroke(); }
+					orb(c, p[0] + 6, p[1], 22 * k + 6, al, [[0, '255,255,230,1'], [.35, '255,190,80,.8'], [1, '255,90,0,0']]);
+				}
+			} else if (st === 11) { // BRASS ROUNDS: cartridges streaming along a thin gold sight line
+				pass(a, 7, 'rgba(255,190,70,0.28)', 16, 'rgba(255,170,40,0.7)', al);
+				pass(a, 2, 'rgba(255,225,150,0.95)', 0, null, al);
+				c.shadowBlur = 0;
+				const gap = 62, off = (age * .16) % gap;
+				for (let d = off; d < tot; d += gap) {
+					const p = at(a, d / tot), ang = Math.atan2(p.uy, p.ux), fade = Math.min(1, d / 30, (tot - d) / 30);
+					c.save(); c.translate(p.x, p.y); c.rotate(ang); c.scale(1.6, 1.6); c.globalAlpha = al * fade;
+					c.shadowBlur = 6 * cvK; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowOffsetY = 1.5 * cvK;
+					let gr = c.createLinearGradient(0, -4.5, 0, 4.5); gr.addColorStop(0, '#fff1b8'); gr.addColorStop(.35, '#e0b046'); gr.addColorStop(.75, '#9a6a12'); gr.addColorStop(1, '#5b3a06');
+					c.fillStyle = gr; c.beginPath(); c.roundRect(-13, -4.5, 15, 9, 1.5); c.fill(); // brass case
+					c.shadowBlur = 0; c.shadowOffsetY = 0;
+					c.fillStyle = '#6b4510'; c.fillRect(-13.5, -5, 2.2, 10); // rim
+					gr = c.createLinearGradient(0, -4.5, 0, 4.5); gr.addColorStop(0, '#ffd2b0'); gr.addColorStop(.4, '#c8693a'); gr.addColorStop(1, '#6a2c12');
+					c.fillStyle = gr; c.beginPath(); c.moveTo(2, -4.2); c.quadraticCurveTo(11, -3.6, 13, 0); c.quadraticCurveTo(11, 3.6, 2, 4.2); c.closePath(); c.fill(); // copper tip
+					c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,230,.55)'; c.fillRect(-11, -3, 12, 1.4); c.globalCompositeOperation = 'source-over';
+					c.restore(); c.globalCompositeOperation = 'source-over';
+				}
+				c.globalCompositeOperation = 'source-over';
+			} else { // 12 SPARK TRACER: a white-hot round tears along the line; the line heats behind it and cools;
+				// real sparks (spawned each frame, gravity and drag) spray off the round and burst at every corner
+				const per = 1150, cyc = age / per + (s.id % 5) * .21, h = (cyc % 1) * 1.2 - .1, round = Math.floor(cyc);
+				const dt = Math.min(.05, (now - (s.lt || now)) / 1000); s.lt = now; s.parts = s.parts || [];
+				// rail: dim base, then heat that trails the round
+				pass(a, 9, 'rgba(255,100,20,0.16)', 22, 'rgba(255,80,0,0.6)', al);
+				pass(a, 2.2, 'rgba(255,170,90,0.55)', 6, 'rgba(255,120,30,1)', al);
+				for (let q = 0; q < 14; q++) {
+					const f1 = h - q * .035, f0 = f1 - .036, b = piece(a, f0, f1); if (!b) continue;
+					const k = Math.pow(1 - q / 14, 1.6);
+					pass(b, 3 + 9 * k, `rgba(255,${120 + 110 * k | 0},${40 + 170 * k * k | 0},1)`, 6 + 22 * k, 'rgba(255,120,10,1)', al * (.25 + .75 * k));
+					pass(b, 1 + 2.2 * k, '#fff6e0', 0, null, al * k);
+				}
+				// spawn sparks at the round, and a burst at each corner as it passes
+				if (h > 0 && h < 1 && dt > 0) {
+					const p = at(a, h), n = Math.round(260 * dt);
+					for (let k = 0; k < n; k++) {
+						const sp = 90 + Math.random() * 220, ang = Math.atan2(-p.uy, -p.ux) + (Math.random() - .5) * 2.2;
+						s.parts.push({ x: p.x, y: p.y, vx: Math.cos(ang) * sp + p.ux * 60, vy: Math.sin(ang) * sp - 60 - Math.random() * 80, t: 0, life: .35 + Math.random() * .45, w: .8 + Math.random() * 1.6 });
+					}
+					const { seg, tot: T } = lens(a); let d = 0; s.hit = s.hit || {};
+					for (let v = 1; v < a.length - 1; v++) {
+						d += seg[v - 1]; const fv = d / T, key = round + ':' + v;
+						if (h >= fv && !s.hit[key]) { s.hit[key] = 1;
+							for (let k = 0; k < 34; k++) { const sp = 120 + Math.random() * 280, ang = Math.random() * Math.PI * 2; s.parts.push({ x: a[v][0], y: a[v][1], vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 90, t: 0, life: .3 + Math.random() * .5, w: 1 + Math.random() * 1.8 }); }
+							s.flash = s.flash || []; s.flash.push({ x: a[v][0], y: a[v][1], t: now });
+						}
+					}
+				}
+				// update and draw sparks as motion-blurred streaks that cool from white to red
+				const P = s.parts; let w = 0;
+				c.shadowBlur = 6 * cvK; c.shadowColor = 'rgba(255,120,0,1)'; c.lineCap = 'round';
+				for (const q of P) {
+					q.t += dt; if (q.t >= q.life) continue;
+					q.vx *= 1 - 1.6 * dt; q.vy = q.vy * (1 - 1.6 * dt) + 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+					const k = 1 - q.t / q.life, col = k > .7 ? '255,250,225' : k > .4 ? '255,205,90' : '255,110,25';
+					c.globalAlpha = al * Math.min(1, k * 1.6); c.strokeStyle = `rgb(${col})`; c.lineWidth = q.w * (.5 + k);
+					c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x - q.vx * .035, q.y - q.vy * .035); c.stroke();
+					P[w++] = q;
+				}
+				P.length = Math.min(w, 420);
+				// corner flashes
+				if (s.flash) s.flash = s.flash.filter(f => { const k = 1 - (now - f.t) / 220; if (k <= 0) return false; orb(c, f.x, f.y, 34 * (1.2 - k * .4), al * k, [[0, '255,255,240,1'], [.25, '255,215,120,.8'], [1, '255,100,0,0']]); return true; });
+				// the round: elongated white-hot slug with a flare
+				if (h > 0 && h < 1) {
+					const p = at(a, h);
+					orb(c, p.x, p.y, 34, al * .9, [[0, '255,240,200,.9'], [.2, '255,180,60,.45'], [1, '255,90,0,0']]);
+					c.save(); c.translate(p.x, p.y); c.rotate(Math.atan2(p.uy, p.ux)); c.scale(2.6, 1);
+					orb(c, 0, 0, 7, al, [[0, '255,255,255,1'], [.5, '255,245,210,1'], [1, '255,200,120,0']]); c.restore();
+					c.globalCompositeOperation = 'lighter'; c.shadowBlur = 0; c.globalAlpha = al * .55; c.strokeStyle = '#ffe9b0'; c.lineWidth = 1.2;
+					c.beginPath(); c.moveTo(p.x - 26, p.y); c.lineTo(p.x + 26, p.y); c.moveTo(p.x, p.y - 12); c.lineTo(p.x, p.y + 12); c.stroke();
+				}
+			}
+		}
+	}
+	function orb(c, x, y, r, al, stops) {
+		const gr = c.createRadialGradient(x, y, 0, x, y, r); for (const [o, col] of stops) gr.addColorStop(o, `rgba(${col})`);
+		c.shadowBlur = 0; c.globalAlpha = al; c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+	}
+	function draw() {
+		if (!g) return;
+		const now = performance.now(), st = DRAW[style()] ? style() : 0;
+		g.clear();
+		const fade = fadeT ? Math.max(0, 1 - (now - fadeT) / 350) : 1;
+		let moving = (!!fadeT && fade > 0) || (shown.length && !!ANIMATED[st]);
+		const items = [];
+		for (const s of shown) {
+			const k = Math.min(1, (now - s.t) / s.dur), e = 1 - Math.pow(1 - k, 3);
+			if (k < 1) moving = true;
+			const a = partial(s.pts, e), al = fade * Math.min(1, k * 3);
+			if (a.length < 2) continue;
+			if (CANVAS[st]) {
+				const marks = s.cells.map(c => [(c[0] + .5) * CELL, (c[1] + .5) * CELL]).filter(([x]) => x / (N * CELL) <= e + .02);
+				items.push({ a, al, s, geo: st === 8 ? saberGeo(a, s, al, now) : null, marks }); continue;
+			}
+			DRAW[st](a, s, al, now);
+			for (const c of s.cells) {
+				const x = (c[0] + .5) * CELL, y = (c[1] + .5) * CELL;
+				if (x / (N * CELL) > e + .02) continue;
+				cellMark(st, x, y, s, al, now);
+			}
+		}
+		if (CANVAS[st] || spr) { if (CANVAS[st] && items.length) saberDraw(items, now, st); else if (spr) spr.visible = false; }
+		if (fadeT && fade <= 0) { shown = []; fadeT = 0; g.clear(); if (spr) spr.visible = false; moving = false; }
+		dirty = moving;
+	}
+	function tick() {
+		if (!dirty) return;
+		if (!ensure()) return;
+		g.position.copyFrom(layer.position); g.scale.copyFrom(layer.scale); g.pivot.copyFrom(layer.pivot);
+		g.rotation = layer.rotation; g.skew.copyFrom(layer.skew); g.visible = layer.visible;
+		draw();
+	}
+	globalThis.__hhLine = (w, stepMs) => {
+		try {
+			const id = w && w.meta && w.meta.lineIndex, rows = LINES[id];
+			if (!rows) return;
+			if (fadeT) { shown = []; fadeT = 0; }
+			if (shown.some(s => s.id === id)) return;
+			const cells = (w.positions || []).map(p => [p.reel, p.row - 1]);
+			shown.push({ id, pts: pts(rows), cells, color: COLORS[(id - 1) % COLORS.length], t: performance.now(), dur: stepMs ? Math.max(120, Math.min(320, stepMs)) : 1 });
+			dirty = true;
+			const app = window.__PIXI_APP__; if (app && app.ticker && !tick.on) { app.ticker.add(tick, null, 9); tick.on = true; }
+			tick();
+		} catch (e) {}
+	};
+	globalThis.__hhLineEnd = () => { if (shown.length && !fadeT) { fadeT = performance.now(); dirty = true; } };
+})();
