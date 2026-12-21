@@ -489,13 +489,23 @@
 		const G = layer.children.find(c => typeof c.moveTo === 'function' && typeof c.stroke === 'function');
 		if (!G) return false;
 		if (!g) { g = new G.constructor(); g.label = 'winLines'; g.eventMode = 'none'; }
-		const p = layer.parent; p.addChildAt(g, p.getChildIndex(layer) + 1);
+		layer.parent.addChild(g); // on top of the board's layers: the line runs over the paying symbols
 		return true;
 	}
 	function pts(rows) {
 		const a = [[0, (rows[0] + .5) * CELL]];
 		rows.forEach((r, i) => a.push([(i + .5) * CELL, (r + .5) * CELL]));
 		a.push([N * CELL, (rows[N - 1] + .5) * CELL]);
+		return a;
+	}
+	// 2026-12-15, the designer: "paylines must go only on symbols that pay". The line runs through the winning cells
+	// only: from just inside the first paying cell to just inside the last one, not across the whole board.
+	function paidPts(cells) {
+		const c = (cells || []).filter(q => q[0] >= 0 && q[0] < N && q[1] >= 0 && q[1] < N).sort((p, q) => p[0] - q[0]);
+		if (c.length < 2) return null;
+		const m = CELL * .14, f = c[0], l = c[c.length - 1], a = [[f[0] * CELL + m, (f[1] + .5) * CELL]];
+		for (const q of c) a.push([(q[0] + .5) * CELL, (q[1] + .5) * CELL]);
+		a.push([(l[0] + 1) * CELL - m, (l[1] + .5) * CELL]);
 		return a;
 	}
 	function lens(a) { const seg = []; let tot = 0; for (let i = 1; i < a.length; i++) { const d = Math.hypot(a[i][0] - a[i-1][0], a[i][1] - a[i-1][1]); seg.push(d); tot += d; } return { seg, tot }; }
@@ -783,7 +793,7 @@
 			} else { // 12 SPARK TRACER, cheap version (2026-12-15, "it takes too much performance"): no canvas blur per
 				// frame. The glowing rail is rendered once per line and reused; glows are stamped from small ready-made
 				// sprites; sparks are drawn in three batches.
-				const per = 1150, cyc = age / per + (s.id % 5) * .21, h = (cyc % 1) * 1.2 - .1, round = Math.floor(cyc);
+				const per = Math.max(700, 1150 * lens(s.pts).tot / (CELL * N)), cyc = age / per + (s.id % 5) * .21, h = (cyc % 1) * 1.2 - .1, round = Math.floor(cyc);
 				const dt = Math.min(.05, (now - (s.lt || now)) / 1000); s.lt = now; s.parts = s.parts || [];
 				c.shadowBlur = 0; c.globalCompositeOperation = 'lighter';
 				// rail: rendered once (with blur) into its own small canvas
@@ -797,7 +807,7 @@
 					rp(9, 'rgba(255,100,20,0.16)', 22, 'rgba(255,80,0,0.6)'); rp(2.2, 'rgba(255,170,90,0.55)', 6, 'rgba(255,120,30,1)');
 					s.rail = { k, oc, y0, h: y1 - y0 + PAD * 2 };
 				}
-				{ const xe = Math.min(W + PAD, a[a.length - 1][0] + (a.length === full.length ? PAD : 0)), wu = xe + PAD;
+				{ const done = Math.abs(a[a.length - 1][0] - full[full.length - 1][0]) < .5, xe = Math.min(W + PAD, a[a.length - 1][0] + (done ? PAD : 0)), wu = xe + PAD;
 					c.globalAlpha = al; c.drawImage(s.rail.oc, 0, 0, Math.max(1, Math.floor(wu * k)), s.rail.oc.height, -PAD, s.rail.y0 - PAD, wu, s.rail.h); }
 				// heat behind the round: glow stamps and a few plain strokes
 				for (let q = 0; q < 34; q++) {
@@ -893,6 +903,7 @@
 	function tick() {
 		if (!dirty) return;
 		if (!ensure()) return;
+		{ const p = g.parent, n = p.children.length, top = p.children[n - 1]; if (top !== g && !(top === spr && p.children[n - 2] === g)) p.addChild(g); }
 		g.position.copyFrom(layer.position); g.scale.copyFrom(layer.scale); g.pivot.copyFrom(layer.pivot);
 		g.rotation = layer.rotation; g.skew.copyFrom(layer.skew); g.visible = layer.visible;
 		draw();
@@ -904,11 +915,58 @@
 			if (fadeT) { shown = []; fadeT = 0; }
 			if (shown.some(s => s.id === id)) return;
 			const cells = (w.positions || []).map(p => [p.reel, p.row - 1]);
-			shown.push({ id, pts: pts(rows), cells, color: COLORS[(id - 1) % COLORS.length], t: performance.now(), dur: stepMs ? Math.max(120, Math.min(320, stepMs)) : 1 });
+			shown.push({ id, pts: paidPts(cells) || pts(rows), cells, color: COLORS[(id - 1) % COLORS.length], t: performance.now(), dur: stepMs ? Math.max(120, Math.min(320, stepMs)) : 1 });
 			dirty = true;
 			const app = window.__PIXI_APP__; if (app && app.ticker && !tick.on) { app.ticker.add(tick, null, 9); tick.on = true; }
 			tick();
 		} catch (e) {}
 	};
 	globalThis.__hhLineEnd = () => { if (shown.length && !fadeT) { fadeT = performance.now(); dirty = true; } };
+})();
+
+// Character busts beside the logo on upright phones (2026-12-21). The loser of a card duel goes dark for a moment.
+(() => {
+	const N = 5, CELL = 112, FILES = { player: './assets/ui/bust_g.webp', house: './assets/ui/bust_d.webp' }, ASPECT = 350 / 255;
+	let box = null, layer = null, spr = {}, lose = null, loseAt = 0, hopAt = 0, hopSide = null, dark = { player: 0, house: 0 }, last = 0, imgs = {};
+	for (const k in FILES) { const im = new Image(); im.onload = () => { imgs[k] = im; }; im.src = (globalThis.__hhBustData && globalThis.__hhBustData[k]) || FILES[k]; }
+	function findLayer(app) {
+		let best = null;
+		(function walk(o) {
+			if (o.pivot && Math.abs(o.pivot.x - CELL * N / 2) < 1 && Math.abs(o.pivot.y - CELL * N / 2) < 1 && o.children && o.children.length >= 20 && (!best || o.children.length > best.children.length)) best = o;
+			for (const c of o.children || []) walk(c);
+		})(app.stage);
+		return best;
+	}
+	function build(app) {
+		let S = null;
+		(function walk(o) { if (S) return; if (o.texture && o.anchor && o.texture.constructor && o.texture.constructor.from) S = o; for (const c of o.children || []) walk(c); })(app.stage);
+		if (!S || !imgs.player || !imgs.house) return false;
+		const C = app.stage.constructor; box = new C(); box.label = 'busts'; box.eventMode = 'none';
+		for (const k in FILES) { const s = new S.constructor(S.texture.constructor.from(imgs[k])); s.anchor.set(.5, 1); s.eventMode = 'none'; spr[k] = s; box.addChild(s); }
+		return true;
+	}
+	function tick() {
+		const app = window.__PIXI_APP__; if (!app) return;
+		const now = performance.now(), W = app.screen.width, H = app.screen.height, up = H > W * 1.2;
+		if (!up) { if (box) box.visible = false; return; }
+		if (!layer || !layer.parent) { if (now - last < 500) return; last = now; layer = findLayer(app); if (!layer) return; }
+		if (!box && !build(app)) return;
+		if (box.parent !== app.stage) app.stage.addChildAt(box, Math.min(app.stage.children.length, 1));
+		const a = layer.toGlobal({ x: 0, y: 0 }), b = layer.toGlobal({ x: CELL * N, y: CELL * N }), bw = b.x - a.x;
+		if (!(bw > 40) || !layer.visible) { box.visible = false; return; }
+		box.visible = true;
+		const st = app.stage.worldTransform, sc = Math.hypot(st.a, st.b) || 1;
+		const top = a.y - .059 * bw, yb = top + .06 * bw, h = Math.max(30, Math.min(yb - 2, .26 * bw)), w = h * ASPECT, lx = W * .158;
+		for (const k in spr) {
+			const s = spr[k], x = k === 'player' ? lx : W - lx, ph = k === 'player' ? 0 : 1.3;
+			const breathe = 1 + .015 * Math.sin(now / 580 + ph), hop = hopSide === k && now - hopAt < 480 ? Math.sin((now - hopAt) / 480 * Math.PI) * h * .06 : 0;
+			const p = app.stage.toLocal({ x, y: yb - hop });
+			s.position.set(p.x, p.y); s.width = w / sc; s.height = h * breathe / sc;
+			const want = lose === k ? 1 : 0; dark[k] += (want - dark[k]) * .14;
+			const v = Math.round(255 - 150 * dark[k]); s.tint = (v << 16) | (v << 8) | v;
+		}
+		if (lose && now - loseAt > 3200) lose = null;
+	}
+	globalThis.__hhDuel = (winner) => { try { lose = winner === 'player' ? 'house' : 'player'; hopSide = winner; loseAt = hopAt = performance.now(); } catch (e) {} };
+	const wait = setInterval(() => { const app = window.__PIXI_APP__; if (app && app.ticker) { clearInterval(wait); app.ticker.add(tick); } }, 400);
 })();
