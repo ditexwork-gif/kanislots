@@ -23,7 +23,7 @@
 	// Real play has no ?size=, so it uses the preset matching the screen exactly (±3 px), else the nearest one of the same
 	// orientation by shape, then by width. stake-desktop's "Bet − / +" move (188, −372) is left out: it would lift the
 	// buttons off the desktop bar into the reels.
-	const BUILT = {"stake-mobile-l":{"w":425,"h":812,"t":{"bet":{"x":11,"y":-34},"betBtns":{"y":-52},"turbo":{"y":-52},"auto":{"y":-52},"spin":{"y":-52},"sound":{"x":-14,"y":-15},"info":{"x":-14,"y":-58,"s":0.8187}}},"stake-mobile-m":{"w":375,"h":667,"t":{"info":{"y":-1},"logo":{"y":56},"win":{"x":1,"y":15},"bet":{"y":-1},"dock0":{"y":13},"balance":{"y":12},"buy":{"y":6},"extra":{"y":6},"sound":{"y":3}}},"stake-mobile-s":{"w":320,"h":568,"t":{"sound":{"y":21},"dock0":{"y":25},"win":{"y":26},"balance":{"y":17},"extra":{"y":18},"buy":{"y":21},"board":{"y":11}}},"stake-popout-s":{"w":400,"h":225,"t":{}},"stake-popout-l":{"w":800,"h":450,"t":{}},"desktop":{"w":1280,"h":720,"t":{"betValue":{"x":-7}}},"stake-desktop":{"w":1200,"h":675,"t":{"winValue":{"x":1},"betValue":{"x":-7}}},"fhd":{"w":1920,"h":1080,"t":{}},"stake-laptop":{"w":1024,"h":576,"t":{"betValue":{"x":-8}}},"iphone-15":{"w":393,"h":852,"t":{"betBtns":{"y":-91},"turbo":{"y":-91},"auto":{"y":-91},"spin":{"y":-91},"bet":{"x":31,"y":-39},"sound":{"y":-44},"info":{"x":-2,"y":-65},"dock0":{"x":-2,"y":-24},"win":{"y":-13},"winValue":{"y":-13},"winLabel":{"y":-13},"balValue":{"y":-21},"balLabel":{"y":-25},"balance":{"y":-13}}},"iphone-pro-max":{"w":430,"h":932,"t":{}},"iphone-mini":{"w":375,"h":812,"t":{"betValue":{"x":6},"betLabel":{"x":6,"y":2},"bet":{"x":6,"y":-46},"betBtns":{"y":-86},"turbo":{"y":-86},"auto":{"y":-86},"spin":{"y":-86},"winValue":{"x":2,"y":-19},"winLabel":{"x":2,"y":-19},"balValue":{"x":2,"y":-19},"balLabel":{"x":2,"y":-19},"balance":{"x":2,"y":-19},"win":{"x":2,"y":-19},"dock0":{"x":2,"y":-19},"sound":{"y":-43},"info":{"y":-78}}},"pixel-8":{"w":412,"h":915,"t":{"extra":{"s":1.1052},"balValue":{"y":-38},"balLabel":{"y":-38},"winLabel":{"y":-38},"winValue":{"y":-38},"dock0":{"y":-38},"win":{"sy":0.76},"betBtns":{"x":7,"y":-60},"turbo":{"x":7,"y":-60},"auto":{"x":7,"y":-60},"spin":{"x":7,"y":-60},"bet":{"x":5,"y":-35},"sound":{"y":-21},"info":{"y":-49}}},"galaxy-s23":{"w":360,"h":780,"t":{"dock0":{"x":2,"y":-24},"balance":{"y":-32},"winLabel":{"x":-2},"winValue":{"x":-2},"win":{"x":-2,"y":-28},"sound":{"y":-37},"info":{"y":-65},"betBtns":{"y":-79},"turbo":{"y":-79},"auto":{"y":-79},"spin":{"y":-79}}},"iphone-15-l":{"w":852,"h":393,"t":{}},"pixel-8-l":{"w":915,"h":412,"t":{}},"stake-mobile-l-l":{"w":812,"h":425,"t":{}},"ipad-mini":{"w":768,"h":1024,"t":{}},"ipad-air":{"w":820,"h":1180,"t":{}},"iphone-17":{"w":402,"h":874,"t":{"dock0":{"x":-2,"y":-21},"balance":{"y":-30},"win":{"y":-20},"turbo":{"y":-91},"betBtns":{"y":-91},"auto":{"y":-91},"spin":{"y":-91},"sound":{"y":-33},"info":{"y":-65},"bet":{"y":-48},"buy":{"y":-2},"logo":{"y":67}}},"iphone-17-pro-max":{"w":440,"h":956,"t":{"buy":{"y":-63},"extra":{"y":-63},"dock0":{"y":-46},"balLabel":{"y":-30},"balance":{"y":-23},"win":{"x":-1,"y":-35},"balValue":{"y":-24},"winLabel":{"y":-22},"winValue":{"y":-24},"sound":{"y":-50},"bet":{"y":-60},"info":{"y":-79},"betBtns":{"y":-92},"turbo":{"y":-92},"auto":{"y":-92},"spin":{"y":-92}}},"iphone-17-l":{"w":874,"h":402,"t":{}},"iphone-17-pro-max-l":{"w":956,"h":440,"t":{}},"iphone-pro-max-l":{"w":932,"h":430,"t":{}},"iphone-mini-l":{"w":812,"h":375,"t":{}},"galaxy-s23-l":{"w":780,"h":360,"t":{}},"stake-mobile-m-l":{"w":667,"h":375,"t":{}},"stake-mobile-s-l":{"w":568,"h":320,"t":{}}};
+	const BUILT = {"stake-mobile-l":{"w":425,"h":812,"t":{"bet":{"x":11,"y":-34},"betBtns":{"y":-52},"turbo":{"y":-52},"auto":{"y":-52},"spin":{"y":-52},"sound":{"x":-14,"y":-15},"info":{"x":-14,"y":-58,"s":0.8187}}},"stake-mobile-m":{"w":375,"h":667,"t":{"info":{"y":-1},"logo":{"y":56},"win":{"x":1,"y":15},"bet":{"y":-1},"dock0":{"y":13},"balance":{"y":12},"buy":{"y":6},"extra":{"y":6},"sound":{"y":3}}},"stake-mobile-s":{"w":320,"h":568,"t":{"sound":{"y":21},"dock0":{"y":25},"win":{"y":26},"balance":{"y":17},"extra":{"y":18},"buy":{"y":21},"board":{"y":11}}},"stake-popout-s":{"w":400,"h":225,"t":{}},"stake-popout-l":{"w":800,"h":450,"t":{}},"desktop":{"w":1280,"h":720,"t":{"win":{"x":60,"y":-1}}},"stake-desktop":{"w":1200,"h":675,"t":{"winValue":{"x":1}}},"fhd":{"w":1920,"h":1080,"t":{}},"stake-laptop":{"w":1024,"h":576,"t":{}},"iphone-15":{"w":393,"h":852,"t":{"betBtns":{"y":-91},"turbo":{"y":-91},"auto":{"y":-91},"spin":{"y":-91},"bet":{"x":31,"y":-39},"sound":{"y":-44},"info":{"x":-2,"y":-65},"dock0":{"x":-2,"y":-24},"win":{"y":-13},"winValue":{"y":-13},"winLabel":{"y":-13},"balValue":{"y":-21},"balLabel":{"y":-25},"balance":{"y":-13}}},"iphone-pro-max":{"w":430,"h":932,"t":{}},"iphone-mini":{"w":375,"h":812,"t":{"betValue":{"x":6},"betLabel":{"x":6,"y":2},"bet":{"x":6,"y":-46},"betBtns":{"y":-86},"turbo":{"y":-86},"auto":{"y":-86},"spin":{"y":-86},"winValue":{"x":2,"y":-19},"winLabel":{"x":2,"y":-19},"balValue":{"x":2,"y":-19},"balLabel":{"x":2,"y":-19},"balance":{"x":2,"y":-19},"win":{"x":2,"y":-19},"dock0":{"x":2,"y":-19},"sound":{"y":-43},"info":{"y":-78}}},"pixel-8":{"w":412,"h":915,"t":{"extra":{"s":1.1052},"balValue":{"y":-38},"balLabel":{"y":-38},"winLabel":{"y":-38},"winValue":{"y":-38},"dock0":{"y":-38},"win":{"sy":0.76},"betBtns":{"x":7,"y":-60},"turbo":{"x":7,"y":-60},"auto":{"x":7,"y":-60},"spin":{"x":7,"y":-60},"bet":{"x":5,"y":-35},"sound":{"y":-21},"info":{"y":-49}}},"galaxy-s23":{"w":360,"h":780,"t":{"dock0":{"x":2,"y":-24},"balance":{"y":-32},"winLabel":{"x":-2},"winValue":{"x":-2},"win":{"x":-2,"y":-28},"sound":{"y":-37},"info":{"y":-65},"betBtns":{"y":-79},"turbo":{"y":-79},"auto":{"y":-79},"spin":{"y":-79}}},"iphone-15-l":{"w":852,"h":393,"t":{}},"pixel-8-l":{"w":915,"h":412,"t":{}},"stake-mobile-l-l":{"w":812,"h":425,"t":{}},"ipad-mini":{"w":768,"h":1024,"t":{}},"ipad-air":{"w":820,"h":1180,"t":{}},"iphone-17":{"w":402,"h":874,"t":{"dock0":{"x":-2,"y":-21},"balance":{"y":-30},"win":{"y":-20},"turbo":{"y":-91},"betBtns":{"y":-91},"auto":{"y":-91},"spin":{"y":-91},"sound":{"y":-33},"info":{"y":-65},"bet":{"y":-48},"buy":{"y":-2},"logo":{"y":67}}},"iphone-17-pro-max":{"w":440,"h":956,"t":{"buy":{"y":-63},"extra":{"y":-63},"dock0":{"y":-46},"balLabel":{"y":-30},"balance":{"y":-23},"win":{"x":-1,"y":-35},"balValue":{"y":-24},"winLabel":{"y":-22},"winValue":{"y":-24},"sound":{"y":-50},"bet":{"y":-60},"info":{"y":-79},"betBtns":{"y":-92},"turbo":{"y":-92},"auto":{"y":-92},"spin":{"y":-92}}},"iphone-17-l":{"w":874,"h":402,"t":{}},"iphone-17-pro-max-l":{"w":956,"h":440,"t":{}},"iphone-pro-max-l":{"w":932,"h":430,"t":{}},"iphone-mini-l":{"w":812,"h":375,"t":{}},"galaxy-s23-l":{"w":780,"h":360,"t":{}},"stake-mobile-m-l":{"w":667,"h":375,"t":{}},"stake-mobile-s-l":{"w":568,"h":320,"t":{}}};
 	function pickPreset(w, h) {
 		let best = null, bd = 1e9;
 		for (const id in BUILT) {
@@ -268,7 +268,8 @@
 		try { btnTick(t); } catch (e) {}
 		const ids = Object.keys(TXT).filter((id) => t[id] || (nodes[id] && nodes[id]._hh));
 		const now = performance.now();
-		if (inEditor || ids.length) {
+		const bar = innerWidth > innerHeight && innerHeight >= 540 && !(t.betValue && t.betValue.x) && !(t.betLabel && t.betLabel.x);
+		if (inEditor || ids.length || bar) {
 			if (lastFind === 0 || now - lastFind > (inEditor ? 1500 : 4000) || (now - lastFind > 500 && ids.some((id) => !nodes[id] || !nodes[id].parent))) { lastFind = now; try { findTexts(); } catch (e) {} }
 		}
 		const hp = hudParent; if (!hp) return;
@@ -286,6 +287,16 @@
 			n.renderable = !v.h;
 			st.lx = n.x; st.ly = n.y; st.ls = n.scale.x;
 			}
+		}
+		// Bottom-bar layouts: the bet number starts exactly under the "BET" label on every window size
+		// (this used to be a hand nudge per preset, which left other sizes a few pixels off).
+		const L = nodes.betLabel, V = nodes.betValue;
+		if (bar && L && V && L.parent && V.parent) {
+			const st = V._hh || (V._hh = { bx: V.x, by: V.y, bs: V.scale.x, bsy: V.scale.y });
+			if (V.x !== st.lx) st.bx = V.x;
+			const wa = V.parent.worldTransform.a || 1, key = V.text + '|' + st.bx + '|' + L.x + '|' + wa + '|' + hp.worldTransform.tx;
+			if (st.ak !== key) { V.x = st.bx; st.ak = key; st.ax = (L.getBounds().x - V.getBounds().x) / wa; }
+			V.x = st.bx + (st.ax || 0) + ((t.betValue && t.betValue.x) || 0); st.lx = V.x;
 		}
 	}
 	(function hook() {
@@ -927,7 +938,7 @@
 // Character busts beside the logo on upright phones (2026-12-21). The loser of a card duel goes dark for a moment.
 (() => {
 	const N = 5, CELL = 112, FILES = { player: './assets/ui/bust_g.webp', house: './assets/ui/bust_d.webp' }, ASPECT = 350 / 255;
-	let box = null, layer = null, spr = {}, lose = null, loseAt = 0, hopAt = 0, hopSide = null, dark = { player: 0, house: 0 }, last = 0, imgs = {};
+	let winAt = -1e9, box = null, layer = null, spr = {}, lose = null, loseAt = 0, hopAt = 0, hopSide = null, dark = { player: 0, house: 0 }, last = 0, imgs = {};
 	for (const k in FILES) { const im = new Image(); im.onload = () => { imgs[k] = im; }; im.src = (globalThis.__hhBustData && globalThis.__hhBustData[k]) || FILES[k]; }
 	function findLayer(app) {
 		let best = null;
@@ -947,8 +958,9 @@
 	}
 	function tick() {
 		const app = window.__PIXI_APP__; if (!app) return;
-		const now = performance.now(), W = app.screen.width, H = app.screen.height, up = H > W * 1.2;
-		if (!up) { if (box) box.visible = false; return; }
+		const now = performance.now(), W = app.screen.width, H = app.screen.height, up = H > W * 1.2, land = W > H && H < 540;
+		// upright phones and landscape phones / popouts: the wide desktop layout already shows the full characters
+		if (!up && !land) { if (box) box.visible = false; return; }
 		if (!layer || !layer.parent) { if (now - last < 500) return; last = now; layer = findLayer(app); if (!layer) return; }
 		if (!box && !build(app)) return;
 		if (box.parent !== app.stage) app.stage.addChildAt(box, Math.min(app.stage.children.length, 1));
@@ -956,17 +968,23 @@
 		if (!(bw > 40) || !layer.visible) { box.visible = false; return; }
 		box.visible = true;
 		const st = app.stage.worldTransform, sc = Math.hypot(st.a, st.b) || 1;
-		const top = a.y - .059 * bw, yb = top + .06 * bw, h = Math.max(30, Math.min(yb - 2, .26 * bw)), w = h * ASPECT, lx = W * .158;
+		const top = a.y - .059 * bw, yb = top + .06 * bw, h = up ? Math.max(30, Math.min(yb - 2, .26 * bw)) : Math.max(22, Math.min(yb - 2, .2 * bw)), w = h * ASPECT, lx = up ? W * .158 : a.x + .13 * bw, rx = up ? W - lx : b.x - .13 * bw;
 		for (const k in spr) {
-			const s = spr[k], x = k === 'player' ? lx : W - lx, ph = k === 'player' ? 0 : 1.3;
-			const breathe = 1 + .015 * Math.sin(now / 580 + ph), hop = hopSide === k && now - hopAt < 480 ? Math.sin((now - hopAt) / 480 * Math.PI) * h * .06 : 0;
+			const s = spr[k], x = k === 'player' ? lx : rx, ph = k === 'player' ? 0 : 1.3;
+			const breathe = 1 + .015 * Math.sin(now / 580 + ph);
+			let hop = hopSide === k && now - hopAt < 480 ? Math.sin((now - hopAt) / 480 * Math.PI) * h * .06 : 0, pop = 1, tilt = 0;
+			// a win: a small bounce and nod, the two characters slightly out of step; the dark duel loser sits it out
+			const wt = (now - winAt - (k === 'player' ? 0 : 110)) / 760;
+			if (wt > 0 && wt < 1 && lose !== k) { const e = Math.sin(wt * Math.PI); hop += e * h * .045; pop = 1 + e * .05; tilt = Math.sin(wt * Math.PI * 3) * (1 - wt) * .05 * (k === 'player' ? 1 : -1); }
 			const p = app.stage.toLocal({ x, y: yb - hop });
-			s.position.set(p.x, p.y); s.width = w / sc; s.height = h * breathe / sc;
+			s.position.set(p.x, p.y); s.width = w * pop / sc; s.height = h * breathe * pop / sc; s.rotation = tilt;
 			const want = lose === k ? 1 : 0; dark[k] += (want - dark[k]) * .14;
 			const v = Math.round(255 - 150 * dark[k]); s.tint = (v << 16) | (v << 8) | v;
 		}
 		if (lose && now - loseAt > 3200) lose = null;
 	}
+	const line0 = globalThis.__hhLine;
+	if (typeof line0 === 'function') globalThis.__hhLine = function () { const n = performance.now(); if (n - winAt > 1500) winAt = n; return line0.apply(this, arguments); };
 	globalThis.__hhDuel = (winner) => { try { lose = winner === 'player' ? 'house' : 'player'; hopSide = winner; loseAt = hopAt = performance.now(); } catch (e) {} };
 	const wait = setInterval(() => { const app = window.__PIXI_APP__; if (app && app.ticker) { clearInterval(wait); app.ticker.add(tick); } }, 400);
 })();
