@@ -272,6 +272,17 @@
 			st.lx = n.x; st.ly = n.y;
 		}
 	}
+	// The game's own writes to a text's x / y are caught as they happen and kept as the base, with our nudge added on
+	// top. Comparing with the last value we wrote missed a write that happened to equal it, which left the amount on
+	// top of its label after some resizes (review 2026-12-23, "Balance collides with its label").
+	function track(n) {
+		const st = { bx: n.x, by: n.y, bs: n.scale.x, bsy: n.scale.y, ox: 0, oy: 0 };
+		try {
+			Object.defineProperty(n, 'x', { configurable: true, get() { return this.position.x; }, set(v) { st.bx = v; this.position.x = v + st.ox; st.lx = this.position.x; } });
+			Object.defineProperty(n, 'y', { configurable: true, get() { return this.position.y; }, set(v) { st.by = v; this.position.y = v + st.oy; st.ly = this.position.y; } });
+		} catch (e) {}
+		return st;
+	}
 	function textTick() {
 		const t = curT();
 		if (!hudParent && sideLayout()) findHud();
@@ -287,12 +298,12 @@
 			if (!nodes[id] || !nodes[id].parent) continue;
 			const v = t[id] || {};
 			for (const n of [nodes[id], ...(extra[id] || [])]) { if (!n.parent) continue;
-			const st = n._hh || (n._hh = { bx: n.x, by: n.y, bs: n.scale.x, bsy: n.scale.y });
+			const st = n._hh || (n._hh = track(n));
 			if (n.x !== st.lx) st.bx = n.x;
 			if (n.y !== st.ly) st.by = n.y;
 			if (n.scale.x !== st.ls) { st.bs = n.scale.x; st.bsy = n.scale.y; }
 			const k = hp.worldTransform.a / (n.parent.worldTransform.a || 1);
-			n.x = st.bx + (v.x || 0) * k; n.y = st.by + (v.y || 0) * k;
+			st.ox = (v.x || 0) * k; st.oy = (v.y || 0) * k; n.position.set(st.bx + st.ox, st.by + st.oy);
 			const s = v.s ?? 1; n.scale.set(st.bs * s, st.bsy * s);
 			n.renderable = !v.h;
 			st.lx = n.x; st.ly = n.y; st.ls = n.scale.x;
@@ -302,11 +313,11 @@
 		// (this used to be a hand nudge per preset, which left other sizes a few pixels off).
 		const L = nodes.betLabel, V = nodes.betValue;
 		if (bar && L && V && L.parent && V.parent) {
-			const st = V._hh || (V._hh = { bx: V.x, by: V.y, bs: V.scale.x, bsy: V.scale.y });
+			const st = V._hh || (V._hh = track(V));
 			if (V.x !== st.lx) st.bx = V.x;
 			const wa = V.parent.worldTransform.a || 1, key = V.text + '|' + st.bx + '|' + L.x + '|' + wa + '|' + hp.worldTransform.tx;
-			if (st.ak !== key) { V.x = st.bx; st.ak = key; st.ax = (L.getBounds().x - V.getBounds().x) / wa; }
-			V.x = st.bx + (st.ax || 0) + ((t.betValue && t.betValue.x) || 0); st.lx = V.x;
+			if (st.ak !== key) { V.position.x = st.bx; st.ak = key; st.ax = (L.getBounds().x - V.getBounds().x) / wa; }
+			st.ox = (st.ax || 0) + ((t.betValue && t.betValue.x) || 0); V.position.x = st.bx + st.ox; st.lx = V.position.x;
 		}
 	}
 	(function hook() {
