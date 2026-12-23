@@ -510,7 +510,9 @@
 		const G = layer.children.find(c => typeof c.moveTo === 'function' && typeof c.stroke === 'function');
 		if (!G) return false;
 		if (!g) { g = new G.constructor(); g.label = 'winLines'; g.eventMode = 'none'; }
-		layer.parent.addChild(g); // on top of the board's layers: the line runs over the paying symbols
+		// right above the reels and under the layer the paying symbols are lifted into: the line runs behind them
+		// (review 2026-12-23, the designer: "03 yes move it")
+		layer.parent.addChildAt(g, layer.parent.getChildIndex(layer) + 1);
 		return true;
 	}
 	function pts(rows) {
@@ -926,7 +928,7 @@
 	function tick() {
 		if (!dirty) return;
 		if (!ensure()) return;
-		{ const p = g.parent, n = p.children.length, top = p.children[n - 1]; if (top !== g && !(top === spr && p.children[n - 2] === g)) p.addChild(g); }
+		{ const p = g.parent, i = p.getChildIndex(layer) + 1; if (p.children[i] !== g) p.addChildAt(g, Math.min(i, p.children.length - 1)); }
 		g.position.copyFrom(layer.position); g.scale.copyFrom(layer.scale); g.pivot.copyFrom(layer.pivot);
 		g.rotation = layer.rotation; g.skew.copyFrom(layer.skew); g.visible = layer.visible;
 		draw();
