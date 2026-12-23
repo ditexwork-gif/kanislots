@@ -116,6 +116,8 @@
 	}
 	globalThis.__hhHud = (L) => { globalThis.__hhRaw = L; const out = apply(L); globalThis.__hhOut = out; return out; };
 	const bump = () => { try { globalThis.__hhBump && globalThis.__hhBump(); } catch (e) {} };
+	// turning the phone: the layout is first worked out while the canvas still has its old shape, so lay out again once it settles
+	{ let rt = []; const again = () => { rt.forEach(clearTimeout); rt = [120, 400, 900, 1800].map((ms) => setTimeout(bump, ms)); }; addEventListener('resize', again); addEventListener('orientationchange', again); }
 
 	// ---- where the HUD is on screen: the spin button's parent maps design units to canvas pixels ----
 	let hudParent = null;
@@ -968,7 +970,7 @@
 		if (!(bw > 40) || !layer.visible) { box.visible = false; return; }
 		box.visible = true;
 		const st = app.stage.worldTransform, sc = Math.hypot(st.a, st.b) || 1;
-		const top = a.y - .059 * bw, yb = top + .06 * bw, h = up ? Math.max(30, Math.min(yb - 2, .26 * bw)) : Math.max(22, Math.min(yb - 2, .2 * bw)), w = h * ASPECT, lx = up ? W * .158 : a.x + .13 * bw, rx = up ? W - lx : b.x - .13 * bw;
+		const top = a.y - .059 * bw, yb = top + .06 * bw, h = up ? Math.max(30, Math.min(yb - Math.max(2, .045 * H), .26 * bw)) : Math.max(22, Math.min(yb - 2, .2 * bw)), w = h * ASPECT, lx = up ? W * .158 : a.x + .13 * bw, rx = up ? W - lx : b.x - .13 * bw;
 		for (const k in spr) {
 			const s = spr[k], x = k === 'player' ? lx : rx, ph = k === 'player' ? 0 : 1.3;
 			const breathe = 1 + .015 * Math.sin(now / 580 + ph);
