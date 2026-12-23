@@ -112,6 +112,14 @@
 		// upright phones (2026-12-15, the designer: "in every mobile version make sure bet panel is exactly in between
 		// height of sound and info icon"): the BET pill's centre sits midway between the two icons, whatever was moved
 		if (L.bet && L.bet.upAt && L.sound && L.menu) L.bet.y = (L.sound.y + L.menu.y) / 2;
+		// upright phones: the Free Spins Left plaque stays clear of the Balance panel under it (review 2026-12-23)
+		if (L.freeSpins && L.balance && L.bet && L.bet.upAt) {
+			const hh = 146 * (L.freeSpins.scale || 1) / 2;
+			let top = null;
+			for (const d of L.docks || []) if (d && d.w > 0 && L.balance.x >= d.x - d.w / 2 - 4 && L.balance.x <= d.x + d.w / 2 + 4 && Math.abs(L.balance.y - d.y) <= d.h / 2 + 4) top = Math.min(top ?? 1e9, d.y - d.h / 2);
+			if (top == null) top = L.balance.y - (L.label || 30) * 1.8;
+			if (L.freeSpins.y + hh > top - 12) L.freeSpins.y = top - 12 - hh;
+		}
 		return L;
 	}
 	globalThis.__hhHud = (L) => { globalThis.__hhRaw = L; const out = apply(L); globalThis.__hhOut = out; return out; };
@@ -689,12 +697,14 @@
 		(function walk(o) { if (SprC) return; if (o.texture && o.anchor && o.texture.constructor && o.texture.constructor.from) SprC = o; for (const c of o.children || []) walk(c); })(window.__PIXI_APP__.stage);
 		if (!SprC) return false;
 		const size = Math.ceil((CELL * N + PAD * 2) * k);
-		if (!cv) { cv = document.createElement('canvas'); cx = cv.getContext('2d'); }
+		// a fresh canvas per size: Texture.from() shares one source per canvas, so destroying the old texture of a reused
+		// canvas also killed the new one (black board after resizing while lines were up, review 2026-12-23)
+		cv = document.createElement('canvas'); cx = cv.getContext('2d');
 		cv.width = cv.height = size;
 		const old = tex; tex = SprC.texture.constructor.from(cv);
 		if (!spr) { spr = new SprC.constructor(tex); spr.label = 'winLinesGlow'; spr.eventMode = 'none'; spr.blendMode = 'add'; }
 		else spr.texture = tex;
-		if (old) try { old.destroy(true); } catch (e) {}
+		if (old) setTimeout(() => { try { old.destroy(true); } catch (e) {} }, 1000);
 		cvK = k; return true;
 	}
 	function saberDraw(items, now, st) {
