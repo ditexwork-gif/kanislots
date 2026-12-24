@@ -125,7 +125,10 @@
 	globalThis.__hhHud = (L) => { globalThis.__hhRaw = L; const out = apply(L); globalThis.__hhOut = out; return out; };
 	const bump = () => { try { globalThis.__hhBump && globalThis.__hhBump(); } catch (e) {} };
 	// turning the phone: the layout is first worked out while the canvas still has its old shape, so lay out again once it settles
-	{ let rt = []; const again = () => { rt.forEach(clearTimeout); rt = [120, 400, 900, 1800].map((ms) => setTimeout(bump, ms)); }; addEventListener('resize', again); addEventListener('orientationchange', again); }
+	{ let rt = []; const again = () => { rt.forEach(clearTimeout); rt = [120, 400, 900, 1800].map((ms) => setTimeout(bump, ms)); }; addEventListener('resize', again); addEventListener('orientationchange', again);
+		// a fresh launch has the same problem: the first layout runs before the HUD is on screen, which left the side panel
+		// of a wide sideways phone in a different place than after a resize (review 2026-12-24, F16)
+		const first = setInterval(() => { try { if (hudParent && hudParent.parent) { clearInterval(first); again(); setTimeout(again, 2500); } } catch (e) {} }, 300); }
 
 	// ---- where the HUD is on screen: the spin button's parent maps design units to canvas pixels ----
 	let hudParent = null;
@@ -214,7 +217,7 @@
 		walk(hp);
 		const used = new Set();
 		for (const word of ['BALANCE', 'WIN', 'BET']) {
-			const lab = all.find((o) => o.text.trim().toUpperCase() === word);
+			const lab = all.find((o) => { const t = o.text.trim().toUpperCase(); return t === word || (word === 'WIN' && t === 'TOTAL WIN'); });   // free spins label the field TOTAL WIN
 			if (!lab) continue;
 			const lb = lab.getBounds();
 			let best = null, bd = 1e9;
@@ -315,8 +318,10 @@
 		if (bar && L && V && L.parent && V.parent) {
 			const st = V._hh || (V._hh = track(V));
 			if (V.x !== st.lx) st.bx = V.x;
-			const wa = V.parent.worldTransform.a || 1, key = V.text + '|' + st.bx + '|' + L.x + '|' + wa + '|' + hp.worldTransform.tx;
-			if (st.ak !== key) { V.position.x = st.bx; st.ak = key; st.ax = (L.getBounds().x - V.getBounds().x) / wa; }
+			// measured on every frame: a cached offset went stale when the amount changed (the text's new width is
+			// only known a frame later), which pushed "$1.40", "$20.00" and so on into the minus button
+			const wa = V.parent.worldTransform.a || 1;
+			V.position.x = st.bx; st.ax = (L.getBounds().x - V.getBounds().x) / wa;
 			st.ox = (st.ax || 0) + ((t.betValue && t.betValue.x) || 0); V.position.x = st.bx + st.ox; st.lx = V.position.x;
 		}
 	}
@@ -496,7 +501,7 @@
 	const COLORS = [0xffc93c,0xff5b3a,0x4fd3ff,0x86ff5c,0xff5fd6,0xffa03a,0xb58cff,0x3dffc6,0xff7d7d,0xe4ff4f,0x5b8dff,0xff9fd2,0xc6ff9e,0xffd98a,0x7ef1ff];
 	const ANIMATED = { 2: 1, 3: 1, 5: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 };
 	const CANVAS = { 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 };
-	let g = null, layer = null, shown = [], fadeT = 0, dirty = false, lastFind = 0;
+	let g = null, layer = null, shown = [], fadeT = 0, fadeMs = 350, dirty = false, lastFind = 0;
 	function style() {
 		const q = new URLSearchParams(location.search).get('lines');
 		if (globalThis.__hhLineStyle != null) return +globalThis.__hhLineStyle;
@@ -913,7 +918,7 @@
 		if (!g) return;
 		const now = performance.now(), st = DRAW[style()] ? style() : 0;
 		g.clear();
-		const fade = fadeT ? Math.max(0, 1 - (now - fadeT) / 350) : 1;
+		const fade = fadeT ? Math.max(0, 1 - (now - fadeT) / fadeMs) : 1;
 		let moving = (!!fadeT && fade > 0) || (shown.length && !!ANIMATED[st]);
 		const items = [];
 		for (const s of shown) {
@@ -941,6 +946,12 @@
 		if (!ensure()) return;
 		{ const p = g.parent, i = p.getChildIndex(layer) + 1; if (p.children[i] !== g) p.addChildAt(g, Math.min(i, p.children.length - 1)); }
 		g.position.copyFrom(layer.position); g.scale.copyFrom(layer.scale); g.pivot.copyFrom(layer.pivot);
+		// the paying symbols are lifted into the container right above the lines; once they have dropped back onto the
+		// reels the lines would lie on top of them, so the lines go out at that moment (review 2026-12-24, F5)
+		if (shown.length && !fadeT) {
+			const p = g.parent, top = (typeof spr !== 'undefined' && spr && spr.parent === p) ? spr : g, lift = p.children[p.getChildIndex(top) + 1];
+			if (lift && lift.children && !lift.children.some((c) => c.visible) && performance.now() - shown[shown.length - 1].t > 220) { fadeMs = 90; fadeT = performance.now(); }
+		}
 		g.rotation = layer.rotation; g.skew.copyFrom(layer.skew); g.visible = layer.visible;
 		draw();
 	}
@@ -957,12 +968,14 @@
 			tick();
 		} catch (e) {}
 	};
-	globalThis.__hhLineEnd = () => { if (shown.length && !fadeT) { fadeT = performance.now(); dirty = true; } };
+	// fast = called just before the paying symbols drop back onto the reels: the lines must be gone by then, or they
+	// are left lying on top of the symbols (review 2026-12-24, F5)
+	globalThis.__hhLineEnd = (fast) => { if (shown.length && !fadeT) { fadeMs = fast ? 120 : 350; fadeT = performance.now(); dirty = true; } };
 })();
 
 // Character busts beside the logo on upright phones (2026-12-21). The loser of a card duel goes dark for a moment.
 (() => {
-	const N = 5, CELL = 112, FILES = { player: './assets/ui/bust_g.webp', house: './assets/ui/bust_d.webp' }, ASPECT = 350 / 255;
+	const N = 5, CELL = 112, FILES = { player: './assets/ui/bust_g.webp', house: './assets/ui/bust_d.webp' }, ASPECT = 350 / 255, CROP = { player: 232, house: 298 };
 	let winAt = -1e9, box = null, layer = null, spr = {}, lose = null, loseAt = 0, hopAt = 0, hopSide = null, dark = { player: 0, house: 0 }, last = 0, imgs = {};
 	for (const k in FILES) { const im = new Image(); im.onload = () => { imgs[k] = im; }; im.src = (globalThis.__hhBustData && globalThis.__hhBustData[k]) || FILES[k]; }
 	function findLayer(app) {
@@ -978,7 +991,18 @@
 		(function walk(o) { if (S) return; if (o.texture && o.anchor && o.texture.constructor && o.texture.constructor.from) S = o; for (const c of o.children || []) walk(c); })(app.stage);
 		if (!S || !imgs.player || !imgs.house) return false;
 		const C = app.stage.constructor; box = new C(); box.label = 'busts'; box.eventMode = 'none';
-		for (const k in FILES) { const s = new S.constructor(S.texture.constructor.from(imgs[k])); s.anchor.set(.5, 1); s.eventMode = 'none'; spr[k] = s; box.addChild(s); }
+		for (const k in FILES) {
+			const T = S.texture.constructor, s = new S.constructor(T.from(imgs[k])); s.anchor.set(.5, 1); s.eventMode = 'none'; spr[k] = s; box.addChild(s);
+			// head and shoulders only, for headers where the frame hides the hand: without it the revolver (and the
+			// dealer's card) hang in the sky with nothing holding them (review 2026-12-24, F13)
+			try {
+				const cw = CROP[k], cv = document.createElement('canvas'); cv.width = cw; cv.height = imgs[k].naturalHeight || 255;
+				const c = cv.getContext('2d'); c.drawImage(imgs[k], 0, 0);
+				const gr = c.createLinearGradient(0, 0, cw, 0); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop((cw - 16) / cw, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+				c.globalCompositeOperation = 'destination-in'; c.fillStyle = gr; c.fillRect(0, 0, cw, cv.height);
+				s._full = s.texture; s._head = T.from(cv);
+			} catch (e) {}
+		}
 		return true;
 	}
 	function tick() {
@@ -993,7 +1017,9 @@
 		if (!(bw > 40) || !layer.visible) { box.visible = false; return; }
 		box.visible = true;
 		const st = app.stage.worldTransform, sc = Math.hypot(st.a, st.b) || 1;
-		const top = a.y - .059 * bw, yb = top + .06 * bw, h = up ? Math.max(30, Math.min(yb - Math.max(2, .045 * H), .26 * bw)) : Math.max(22, Math.min(yb - 2, .2 * bw)), w = h * ASPECT, lx = up ? W * .158 : a.x + .13 * bw, rx = up ? W - lx : b.x - .13 * bw;
+		const top = a.y - .059 * bw, yb = top + .06 * bw, h = up ? Math.max(30, Math.min(yb - Math.max(2, .045 * H), .26 * bw)) : Math.max(22, Math.min(yb - 2, .2 * bw)), w = h * ASPECT, lx = up ? Math.max(W * .158, w / 2 + 5) : a.x + .13 * bw, rx = up ? W - lx : b.x - .13 * bw;
+		// shallow header: only the hats would show above the frame, so no characters at all (review 2026-12-23, item 10)
+		if (up && h < .125 * bw) { box.visible = false; return; }
 		for (const k in spr) {
 			const s = spr[k], x = k === 'player' ? lx : rx, ph = k === 'player' ? 0 : 1.3;
 			const breathe = 1 + .015 * Math.sin(now / 580 + ph);
@@ -1002,7 +1028,9 @@
 			const wt = (now - winAt - (k === 'player' ? 0 : 110)) / 760;
 			if (wt > 0 && wt < 1 && lose !== k) { const e = Math.sin(wt * Math.PI); hop += e * h * .045; pop = 1 + e * .05; tilt = Math.sin(wt * Math.PI * 3) * (1 - wt) * .05 * (k === 'player' ? 1 : -1); }
 			const p = app.stage.toLocal({ x, y: yb - hop });
-			s.position.set(p.x, p.y); s.width = w * pop / sc; s.height = h * breathe * pop / sc; s.rotation = tilt;
+			const head = !!s._head && .06 * bw > .3 * h, cw = head ? CROP[k] / 350 : 1;
+			if (s._head && s.texture !== (head ? s._head : s._full)) s.texture = head ? s._head : s._full;
+			s.position.set(p.x - (head ? (.5 - cw / 2) * w / sc : 0), p.y); s.width = w * cw * pop / sc; s.height = h * breathe * pop / sc; s.rotation = tilt;
 			const want = lose === k ? 1 : 0; dark[k] += (want - dark[k]) * .14;
 			const v = Math.round(255 - 150 * dark[k]); s.tint = (v << 16) | (v << 8) | v;
 		}
@@ -1012,4 +1040,57 @@
 	if (typeof line0 === 'function') globalThis.__hhLine = function () { const n = performance.now(); if (n - winAt > 1500) winAt = n; return line0.apply(this, arguments); };
 	globalThis.__hhDuel = (winner) => { try { lose = winner === 'player' ? 'house' : 'player'; hopSide = winner; loseAt = hopAt = performance.now(); } catch (e) {} };
 	const wait = setInterval(() => { const app = window.__PIXI_APP__; if (app && app.ticker) { clearInterval(wait); app.ticker.add(tick); } }, 400);
+})();
+
+/* Panel artwork is fetched and decoded shortly after the game starts, so a panel opens complete instead of filling
+   in its frame, buttons and symbols a moment later (review 2026-12-23, item 09). */
+(function () {
+	const LIST = ['table/plaque', 'table/tag', 'ui/seal-star', 'ui/medallion', 'ui/win/fs-parchment', 'ui/win/fs-seal', 'ui/win/fs-night', 'ui/win/fs-super',
+		'ui/hud/base-round', 'ui/hud/icon-close', 'ui/hud/icon-info', 'ui/hud/icon-minus', 'ui/hud/icon-plus', 'ui/hud/icon-settings', 'ui/hud/icon-autoplay', 'ui/hud/icon-sound-on', 'ui/hud/icon-sound-off',
+		...['s', 'ss', 'w', 'ew', 'h1', 'h2', 'h3', 'h4', 'h5', 'l1', 'l2', 'l3', 'l4', 'l5'].map((k) => 'symbols/blackjack/' + k)];
+	const keep = (globalThis.__hhPre = []);
+	function go() {
+		let i = 0;
+		(function next() {
+			if (i >= LIST.length) return;
+			const im = new Image(); keep.push(im);
+			const done = () => setTimeout(next, 30);
+			im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(done); };
+			im.onerror = done;
+			try { im.src = new URL('assets/' + LIST[i++] + '.webp', document.baseURI).href; } catch (e) { done(); }
+		})();
+	}
+	const start = () => setTimeout(go, 2500);
+	if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+
+/* Screen-reader layer (review 2026-12-23, item 15). The game is drawn on a canvas, so assistive technology had nothing
+   to read. This adds a label on the canvas, a polite live region with balance, bet and last win, and three real
+   buttons (spin / stop, bet down, bet up) that send the same keys the game already listens for. The buttons are
+   off-screen until they receive keyboard focus. */
+(function () {
+	const css = '#hh-a11y{position:fixed;left:0;top:0;z-index:2147483000}#hh-a11y .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}' +
+		'#hh-a11y button{position:absolute;left:-9999px;top:6px;font:500 14px/1 Poppins,system-ui,sans-serif;padding:9px 12px;border-radius:8px;border:2px solid #e9c46a;background:#1c0d05;color:#f6e7c8}#hh-a11y button:focus-visible{left:6px}';
+	const key = (k) => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { key: k === 'Space' ? ' ' : k, code: k, bubbles: true })); };
+	function build() {
+		if (document.getElementById('hh-a11y') || !document.body) return;
+		const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+		const box = document.createElement('div'); box.id = 'hh-a11y';
+		const mk = (label, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', () => key(k)); box.appendChild(b); };
+		mk('Spin or stop', 'Space'); mk('Lower bet', 'ArrowDown'); mk('Raise bet', 'ArrowUp');
+		const live = document.createElement('div'); live.className = 'sr'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); box.appendChild(live);
+		document.body.appendChild(box);
+		let last = '', pend = '', at = 0;
+		setInterval(() => {
+			const cv = document.querySelector('canvas');
+			if (cv && !cv.hasAttribute('aria-label')) { cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Hit and Holster slot game: five reels, five rows, fifteen paylines'); }
+			let s; try { s = globalThis.__hhState && globalThis.__hhState(); } catch (e) { return; }
+			if (!s) return;
+			const msg = 'Balance ' + s.balance + '. Bet ' + s.bet + ' per spin. Win ' + s.win + '.' + (s.auto > 0 ? ' Autoplay, ' + s.auto + ' spins left.' : '');
+			const now = performance.now();
+			if (msg !== pend) { pend = msg; at = now; }            // wait until the numbers stop counting
+			else if (msg !== last && now - at > 900) { last = msg; live.textContent = msg; }
+		}, 300);
+	}
+	if (document.readyState === 'loading') addEventListener('DOMContentLoaded', build); else build();
 })();
